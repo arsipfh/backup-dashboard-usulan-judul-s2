@@ -1,0 +1,2440 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Pengajuan Usulan Judul & Pembimbing Tesis</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+  <link rel="icon" type="image/png" href="https://hukum.upnvj.ac.id/wp-content/uploads/2025/10/WhatsApp-Image-2025-10-14-at-13.45.20-1.png">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <style>
+    /* ====== Semua style tetap sama seperti aslinya ====== */
+    #dashboard-app-container { all: initial; font-family: 'Inter', system-ui, sans-serif; display: block; width: 100%; }
+    #dashboard-app-container * { box-sizing: border-box; }
+    #dashboard-app-container body, #dashboard-app-container .app-content { background: #f7f9fb; font-family: 'Inter', system-ui, sans-serif; }
+    #dashboard-app-container .logo-upn { max-width: 100px; margin-bottom: 15px; }
+    #dashboard-app-container .dashboard-section { padding: 2rem; background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(26,43,73,0.06); margin-bottom: 2rem; }
+    #dashboard-app-container .stats-card {
+      background: linear-gradient(135deg, #4b0f1c 0%, #7a1c2e 50%, #b11226 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(30, 60, 114, 0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    #dashboard-app-container .stats-card:hover { transform: translateY(-5px); box-shadow: 0 6px 20px rgba(13, 110, 253, 0.3); }
+    #dashboard-app-container .stats-card .icon { font-size: 2.5rem; margin-bottom: 0.5rem; opacity: 0.9; }
+    #dashboard-app-container .stats-card h3 { font-size: 2.5rem; font-weight: bold; margin: 0.5rem 0; }
+    #dashboard-app-container .stats-card p { margin: 0; font-size: 0.95rem; opacity: 0.95; }
+    #dashboard-app-container .stats-card.success {
+      background: linear-gradient(135deg, #2e1065 0%, #5b21b6 100%);
+      box-shadow: 0 8px 20px rgba(47, 107, 79, 0.35);
+    }
+    #dashboard-app-container .stats-card.warning {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      box-shadow: 0 5px 16px rgba(183, 155, 74, 0.3);
+      color: #fff;
+    }
+    #dashboard-app-container .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      width: 100%;
+    }
+    #dashboard-app-container .section-title > div:first-child { flex-shrink: 0; }
+    #dashboard-app-container .section-title i { margin-right: 0.5rem; color: #0d6efd; }
+    #dashboard-app-container .btn-refresh:hover { 
+      background: #0a58ca; 
+      transform: translateY(-2px); 
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3); 
+      color: white; 
+    }
+    #dashboard-app-container .table-container { overflow-x: auto; margin-top: 1rem; }
+    #dashboard-app-container table.dataTable { border-collapse: separate !important; border-spacing: 0; }
+    #dashboard-app-container table.dataTable thead th { background: #0d6efd; color: white; font-weight: 600; border: none; padding: 1rem 0.75rem; white-space: nowrap; }
+    #dashboard-app-container table.dataTable thead th:first-child { border-radius: 8px 0 0 0; }
+    #dashboard-app-container table.dataTable thead th:last-child { border-radius: 0 8px 0 0; }
+    #dashboard-app-container table.dataTable tbody td { padding: 0.875rem 0.75rem; vertical-align: middle; }
+    #dashboard-app-container table.dataTable tbody tr { transition: all 0.2s ease; }
+    #dashboard-app-container table.dataTable tbody tr:hover { background-color: #f8f9fa; }
+    #dashboard-app-container .loading { text-align: center; padding: 3rem; }
+    #dashboard-app-container .loading .spinner-border { width: 3rem; height: 3rem; border-width: 0.3rem; }
+    #dashboard-app-container .action-buttons { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+    #dashboard-app-container .badge-status { padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem; display: inline-block; min-width: 100px; text-align: center; }
+    #dashboard-app-container .badge-diterima { background: #198754; color: white; }
+    #dashboard-app-container .badge-ditolak { background: #dc3545; color: white; }
+    #dashboard-app-container .badge-perbaikan { background: #ffc107; color: #000; }
+    #dashboard-app-container .badge-pending { background: #6c757d; color: white; }
+    
+    #dashboard-app-container .btn-keterangan {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dashboard-app-container .btn-keterangan:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+      background: linear-gradient(135deg, #0b5ed7 0%, #0950b8 100%);
+    }
+    #dashboard-app-container .btn-keterangan i { margin-right: 0.5rem; font-size: 1rem; }
+    #dashboard-app-container .keterangan-empty-cell { color: #adb5bd; font-style: italic; font-size: 0.85rem; text-align: center; }
+    
+    #dashboard-app-container .btn-detail-judul {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+    }
+    #dashboard-app-container .btn-detail-judul:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4); }
+    #dashboard-app-container .btn-detail-judul i { margin-right: 0.5rem; }
+    
+    #dashboard-app-container .judul-item { margin-bottom: 1rem; padding: 0.75rem; background: #f8f9fa; border-left: 3px solid #0d6efd; border-radius: 4px; }
+    #dashboard-app-container .judul-item:last-child { margin-bottom: 0; }
+    #dashboard-app-container .judul-title { font-weight: 700; color: #0d6efd; margin-bottom: 0.5rem; font-size: 0.95rem; }
+    #dashboard-app-container .rumusan-item { margin-left: 0.5rem; margin-bottom: 0.3rem; font-size: 0.88rem; color: #495057; line-height: 1.6; }
+    #dashboard-app-container .dosen-approved-cell { font-weight: 600; color: #198754; background: #d1e7dd; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.88rem; text-align: center; }
+    #dashboard-app-container .dosen-approved-wrapper { display: flex; flex-direction: column; gap: 0.4rem; }
+    #dashboard-app-container .dosen-approved-pb1 { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); color: #1b5e20; font-weight: 600; padding: 0.4rem 0.6rem; border-radius: 6px; font-size: 0.82rem; text-align: left; box-shadow: 0 2px 6px rgba(0, 40, 0, 0.08); }
+    #dashboard-app-container .dosen-approved-pb2 { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); color: #1b5e20; font-weight: 600; padding: 0.4rem 0.6rem; border-radius: 6px; font-size: 0.82rem; text-align: left; box-shadow: 0 2px 6px rgba(0, 40, 0, 0.08); }
+    #dashboard-app-container .btn-action { padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 6px; font-weight: 500; border: none; transition: all 0.2s ease; cursor: pointer; }
+    #dashboard-app-container .btn-revisi { background: #ffc107; color: #000; }
+    #dashboard-app-container .btn-revisi:hover { background: #ffca2c; transform: translateY(-2px); }
+    #dashboard-app-container .btn-ajukan-ulang { background: #dc3545; color: white; }
+    #dashboard-app-container .btn-ajukan-ulang:hover { background: #bb2d3b; transform: translateY(-2px); }
+    #dashboard-app-container .btn-upload { background: darkslateblue; color: white; }
+    #dashboard-app-container .btn-upload:hover { background: darkblue; transform: translateY(-2px); }
+    #dashboard-app-container .btn-view { background: #6c757d; color: white; }
+    #dashboard-app-container .btn-view:hover { background: #5c636a; transform: translateY(-2px); }
+    #dashboard-app-container .btn-completed { background: #6c757d; color: white; cursor: not-allowed; opacity: 0.7; }
+    #dashboard-app-container .btn-completed:hover { background: #6c757d; transform: none; }
+    #dashboard-app-container .btn-template-kesediaan {
+      background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(21, 101, 192, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      width: 100%;
+    }
+    #dashboard-app-container .btn-template-kesediaan:hover {
+      background: linear-gradient(135deg, #0d47a1 0%, #0a3880 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(21, 101, 192, 0.45);
+    }
+    #dashboard-app-container .upload-action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      align-items: stretch;
+      width: 100%;
+      min-width: 160px;
+    }
+    #dashboard-app-container .upload-action-group .btn-upload { width: 100%; text-align: center; }
+    #dashboard-app-container .empty-state { text-align: center; padding: 3rem 1rem; color: #6c757d; }
+    #dashboard-app-container .empty-state i { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+    #dashboard-app-container .dataTables_wrapper .dataTables_length select, #dashboard-app-container .dataTables_wrapper .dataTables_filter input { border: 1px solid #dee2e6; border-radius: 6px; padding: 0.375rem 0.75rem; }
+    #dashboard-app-container .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #0d6efd !important; border-color: #0d6efd !important; color: white !important; border-radius: 6px; }
+    #dashboard-app-container .dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: #e9ecef !important; border-color: #dee2e6 !important; color: #212529 !important; }
+    #dashboard-app-container .btn-keterangan-danger {
+      background: linear-gradient(135deg, #dc3545 0%, #bb2d3b 100%);
+      box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+    #dashboard-app-container .btn-keterangan-danger:hover {
+      background: linear-gradient(135deg, #bb2d3b 0%, #a02834 100%);
+      box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+    #dashboard-app-container .search-container {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-wrap: nowrap;
+      margin: 0;
+      padding: 0;
+    }
+    #dashboard-app-container .btn-refresh {
+      border-radius: 5px;
+      color: white;
+      background: #0a58ca; 
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      padding: 0.375rem 0.875rem;
+      line-height: 1.5;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    #dashboard-app-container .btn-search {
+      border-radius: 5px;
+      color: white;
+      background: #146c43;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      padding: 0.375rem 0.875rem;
+      line-height: 1.5;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    #dashboard-app-container .btn-clear-search {
+      border-radius: 5px;
+      background: #5c636a;
+      color: white;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      padding: 0.375rem 0.875rem;
+      line-height: 1.5;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    #dashboard-app-container .section-title .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      flex-grow: 1;
+      min-height: 36px;
+    }
+    #dashboard-app-container .search-input {
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      padding: 0.375rem 0.75rem;
+      line-height: 1.5;
+      margin: 0;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      width: 220px;
+      flex-shrink: 0;
+    }
+    #dashboard-app-container .search-input:focus {
+      outline: none;
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    #dashboard-app-container .btn-search:hover {
+      background: #146c43;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+    }
+    #dashboard-app-container .btn-search i,
+    #dashboard-app-container .btn-clear-search i,
+    #dashboard-app-container .btn-refresh i {
+      font-size: 0.875rem;
+      line-height: 1;
+      margin: 0;
+    }
+    #dashboard-app-container .btn-clear-search:hover {
+      background: #5c636a;
+      transform: translateY(-2px);
+    }
+    #dashboard-app-container .highlight-search {
+      background-color: #fff3cd;
+      font-weight: bold;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+    @media (max-width: 768px) {
+      #dashboard-app-container .section-title { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+      #dashboard-app-container .section-title > div:first-child { text-align: center; }
+      #dashboard-app-container .section-title .action-buttons { justify-content: center; flex-direction: column; gap: 0.75rem; }
+      #dashboard-app-container .search-container { width: 100%; justify-content: center; }
+      #dashboard-app-container .search-input { width: 100%; max-width: 300px; flex-grow: 1; }
+      #dashboard-app-container .btn-refresh { align-self: center; }
+    }
+    #dashboard-app-container .section-title * { box-sizing: border-box; }
+    #dashboard-app-container .section-title .action-buttons * { vertical-align: middle; box-sizing: border-box; }
+    
+    .custom-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 999999; justify-content: center; align-items: center; animation: fadeIn 0.3s ease; }
+    .custom-modal-overlay.active { display: flex; }
+    .custom-modal { background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); max-width: 90%; max-height: 90vh; overflow: auto; animation: slideUp 0.3s ease; }
+    .custom-modal.modal-lg { width: 800px; }
+    .custom-modal.modal-md { width: 500px; }
+    .custom-modal.modal-sm { width: 450px; }
+    .custom-modal-header { background: #0d6efd; color: white; padding: 1.25rem 1.5rem; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+    .custom-modal-header.danger { background: linear-gradient(135deg, #dc3545 0%, #bb2d3b 100%); }
+    .custom-modal-title { font-size: 1.15rem; font-weight: 600; margin: 0; display: flex; align-items: center; }
+    .custom-modal-close { background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: background 0.2s; }
+    .custom-modal-close:hover { background: rgba(255, 255, 255, 0.2); }
+    .custom-modal-body { padding: 1.5rem; }
+    .custom-modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #dee2e6; display: flex; justify-content: flex-end; gap: 0.5rem; }
+    .form-label { font-weight: 500; margin-bottom: 0.5rem; display: block; color: #212529; }
+    .form-select, .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #dee2e6; border-radius: 6px; font-size: 1rem; }
+    .form-control:focus, .form-select:focus { outline: none; border-color: #0d6efd; box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25); }
+    .mb-3 { margin-bottom: 1rem; }
+    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn-secondary { background: #6c757d; color: white; }
+    .btn-secondary:hover { background: #5c636a; }
+    .btn-primary { background: #0d6efd; color: white; }
+    .btn-primary:hover { background: #0a58ca; }
+    .btn-primary:disabled, .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .file-upload-area { border: 2px dashed #dee2e6; border-radius: 8px; padding: 2rem; text-align: center; transition: all 0.3s ease; cursor: pointer; }
+    .file-upload-area:hover { border-color: #0d6efd; background: #f8f9fa; }
+    .file-upload-area.drag-over { border-color: #0d6efd; background: #e7f1ff; }
+    .alert { padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .alert-info { background: #cfe2ff; border: 1px solid #b6d4fe; color: #084298; }
+    .d-flex { display: flex; }
+    .align-items-center { align-items: center; }
+    .me-2 { margin-right: 0.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .text-muted { color: #6c757d; }
+    .small { font-size: 0.875rem; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .spinner-border { display: inline-block; width: 1rem; height: 1rem; vertical-align: text-bottom; border: 0.15em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spinner-border 0.75s linear infinite; }
+    .spinner-border-sm { width: 0.875rem; height: 0.875rem; border-width: 0.1em; }
+    @keyframes spinner-border { to { transform: rotate(360deg); } }
+    .text-center { text-align: center; }
+    .fw-bold { font-weight: 700; }
+    .progress { height: 1rem; background-color: #e9ecef; border-radius: 0.25rem; overflow: hidden; }
+    .progress-bar { height: 100%; background-color: #0d6efd; transition: width 0.6s ease; }
+    .progress-bar-striped { background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent); background-size: 1rem 1rem; }
+    .progress-bar-animated { animation: progress-bar-stripes 1s linear infinite; }
+    @keyframes progress-bar-stripes { 0% { background-position: 1rem 0; } 100% { background-position: 0 0; } }
+    
+    .detail-content { max-height: 60vh; overflow-y: auto; }
+    .student-info { background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid #0d6efd; }
+    .student-info-item { margin-bottom: 0.5rem; }
+    .student-info-label { font-weight: 600; color: #495057; margin-right: 0.5rem; }
+    .student-info-value { color: #212529; }
+    .dosen-badge-pb1 { display: inline-block; background: #cfe2ff; color: #084298; font-weight: 600; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.85rem; margin-bottom: 0.25rem; }
+    .dosen-badge-pb2 { display: inline-block; background: #e2d9f3; color: #432874; font-weight: 600; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.85rem; margin-bottom: 0.25rem; }
+    #dashboard-app-container .alert-warning {
+      background: #fff3cd;
+      border: 1px solid #ffecb5;
+      color: #664d03;
+      padding: 1rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+    }
+    #dashboard-app-container .alert-warning i { font-size: 1.25rem; color: #ffc107; }
+    #dashboard-app-container .btn-lihat-status {
+      background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(25, 135, 84, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dashboard-app-container .btn-lihat-status:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(25, 135, 84, 0.4);
+      background: linear-gradient(135deg, #146c43 0%, #0f5132 100%);
+    }
+    #dashboard-app-container .btn-lihat-status-danger {
+      background: linear-gradient(135deg, #dc3545 0%, #bb2d3b 100%);
+      box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+    #dashboard-app-container .btn-lihat-status-danger:hover {
+      background: linear-gradient(135deg, #bb2d3b 0%, #a02834 100%);
+      box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+    #dashboard-app-container .btn-lihat-status-warning {
+      background: linear-gradient(135deg, #fd7e14 0%, #e8590c 100%);
+      box-shadow: 0 2px 8px rgba(253, 126, 20, 0.3);
+    }
+    #dashboard-app-container .btn-lihat-status-warning:hover {
+      background: linear-gradient(135deg, #e8590c 0%, #d63384 100%);
+      box-shadow: 0 4px 12px rgba(253, 126, 20, 0.4);
+    }
+    #dashboard-app-container .btn-lihat-status i,
+    #dashboard-app-container .btn-lihat-status-danger i,
+    #dashboard-app-container .btn-lihat-status-warning i { margin-right: 0.5rem; font-size: 1rem; }
+    #dashboard-app-container .btn-catatan-verifikator {
+      background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(111, 66, 193, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dashboard-app-container .btn-catatan-verifikator:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(111, 66, 193, 0.4);
+      background: linear-gradient(135deg, #5a32a3 0%, #4a2885 100%);
+    }
+    #dashboard-app-container .btn-catatan-verifikator i { margin-right: 0.5rem; font-size: 1rem; }
+    .status-detail-content { background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; }
+    .status-detail-content.success { border-left: 4px solid #198754; }
+    .status-detail-content.danger { border-left: 4px solid #dc3545; background: #f8d7da; }
+    .status-detail-content.warning { border-left: 4px solid #fd7e14; background: #fff3cd; }
+    .status-detail-content.verifikator { border-left: 4px solid #6f42c1; background: #f3f0ff; }
+    .status-detail-header { display: flex; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; }
+    .status-detail-header.success { border-bottom: 2px solid #198754; }
+    .status-detail-header.danger { border-bottom: 2px solid #dc3545; }
+    .status-detail-header.warning { border-bottom: 2px solid #fd7e14; }
+    .status-detail-header.verifikator { border-bottom: 2px solid #6f42c1; }
+    .status-detail-header i { font-size: 1.5rem; margin-right: 0.75rem; }
+    .status-detail-header.success i { color: #198754; }
+    .status-detail-header.danger i { color: #dc3545; }
+    .status-detail-header.warning i { color: #fd7e14; }
+    .status-detail-header.verifikator i { color: #6f42c1; }
+    .status-detail-header h6 { margin: 0; font-weight: 700; font-size: 1.1rem; }
+    .status-detail-header.success h6 { color: #198754; }
+    .status-detail-header.danger h6 { color: #dc3545; }
+    .status-detail-header.warning h6 { color: #fd7e14; }
+    .status-detail-header.verifikator h6 { color: #6f42c1; }
+    .status-judul-text { font-size: 1rem; line-height: 1.6; color: #212529; font-weight: 600; margin-bottom: 1rem; padding: 0.75rem; background: white; border-radius: 6px; border-left: 3px solid #0d6efd; }
+    .status-rumusan-item { margin-bottom: 0.75rem; padding: 0.75rem; background: white; border-radius: 6px; border-left: 3px solid #ffc107; }
+    .status-rumusan-label { font-weight: 700; color: #495057; margin-bottom: 0.5rem; display: flex; align-items: center; }
+    .status-rumusan-label i { color: #ffc107; margin-right: 0.5rem; }
+    .status-rumusan-text { color: #212529; line-height: 1.6; font-size: 0.95rem; }
+    .status-keterangan-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px dashed #dee2e6; }
+    .status-keterangan-header { font-weight: 700; color: #495057; margin-bottom: 0.75rem; display: flex; align-items: center; font-size: 1rem; }
+    .status-keterangan-header i { margin-right: 0.5rem; font-size: 1.25rem; }
+    .status-keterangan-content { background: white; padding: 1rem; border-radius: 6px; line-height: 1.6; color: #212529; font-size: 0.95rem; }
+    .status-keterangan-content.danger { border-left: 3px solid #dc3545; }
+    .status-keterangan-content.warning { border-left: 3px solid #fd7e14; }
+    .status-keterangan-content.success { border-left: 3px solid #198754; }
+    .status-keterangan-content.verifikator { border-left: 3px solid #6f42c1; }
+    .status-ditolak-message { background: white; padding: 1.25rem; border-radius: 8px; border-left: 4px solid #dc3545; margin-bottom: 1rem; }
+    .status-ditolak-message p { margin: 0; color: #721c24; font-weight: 600; line-height: 1.6; font-size: 1rem; }
+    .status-ditolak-message i { color: #dc3545; margin-right: 0.5rem; font-size: 1.25rem; }
+    .judul-perubahan-section { background: #fff8e1; border: 2px solid #ffc107; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .judul-perubahan-section .section-header { display: flex; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid #ffc107; }
+    .judul-perubahan-section .section-header i { font-size: 1.25rem; color: #e6ac00; margin-right: 0.5rem; }
+    .judul-perubahan-section .section-header h6 { margin: 0; font-weight: 700; color: #7a5c00; font-size: 1rem; }
+    .judul-perubahan-section .form-label { color: #5a4200; font-size: 0.9rem; }
+    .judul-perubahan-section .form-control { border-color: #ffc107; background: #fffdf0; }
+    .judul-perubahan-section .form-control:focus { border-color: #e6ac00; box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25); }
+    .approved-judul-info { background: #d1e7dd; border: 1px solid #a3cfbb; border-left: 4px solid #198754; border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; }
+    .approved-judul-info .info-label { font-size: 0.8rem; font-weight: 700; color: #0f5132; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: flex; align-items: center; }
+    .approved-judul-info .info-label i { margin-right: 0.4rem; }
+    .approved-judul-info .info-content { color: #1a6b44; font-size: 0.9rem; line-height: 1.5; }
+    .upload-section-divider { display: flex; align-items: center; margin: 1.25rem 0; gap: 0.75rem; }
+    .upload-section-divider::before, .upload-section-divider::after { content: ''; flex: 1; height: 2px; background: linear-gradient(to right, transparent, #dee2e6); }
+    .upload-section-divider::after { background: linear-gradient(to left, transparent, #dee2e6); }
+    .upload-section-divider span { font-size: 0.85rem; font-weight: 600; color: #6c757d; background: white; padding: 0.25rem 0.75rem; border-radius: 20px; border: 1px solid #dee2e6; white-space: nowrap; }
+    .upload-with-changes-body { max-height: 75vh; overflow-y: auto; padding-right: 4px; }
+    .upload-with-changes-body::-webkit-scrollbar { width: 6px; }
+    .upload-with-changes-body::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+    .upload-with-changes-body::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+
+        /* ====== HALAMAN LOGIN MAHASISWA ====== */
+    #authScreen {
+      position: fixed; inset: 0; z-index: 99998;
+      display: none; align-items: center; justify-content: center;
+      padding: 1.5rem 1.25rem; overflow-y: auto;
+      background: linear-gradient(135deg, #4b0f1c 0%, #7a1c2e 55%, #b11226 100%);
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    #authScreen .auth-card {
+      background: #fff; width: 100%; max-width: 420px;
+      border-radius: 16px; padding: 2rem 1.75rem;
+      box-shadow: 0 18px 45px rgba(0,0,0,.28);
+    }
+    #authScreen .auth-logo { width: 72px; display: block; margin: 0 auto .9rem; }
+    #authScreen .auth-title {
+      font-size: 1.15rem; font-weight: 700; text-align: center;
+      margin: 0 0 .35rem; color: #1a1a1a; line-height: 1.4;
+    }
+    #authScreen .auth-sub {
+      font-size: .82rem; color: #6c757d; text-align: center;
+      line-height: 1.5; margin: 0 0 1.6rem;
+    }
+    #authScreen label {
+      display: block; font-size: .85rem; font-weight: 600;
+      color: #343a40; margin-bottom: .4rem;
+    }
+    #authScreen input {
+      width: 100%; padding: .65rem .85rem; border: 1px solid #dee2e6;
+      border-radius: 8px; font-size: .95rem; margin-bottom: 1rem;
+      font-family: inherit;
+    }
+    #authScreen input:focus {
+      outline: none; border-color: #b11226;
+      box-shadow: 0 0 0 .2rem rgba(177,18,38,.18);
+    }
+    #authScreen .auth-btn {
+      width: 100%; border: none; border-radius: 8px; padding: .7rem 1rem;
+      font-weight: 600; font-size: .95rem; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #7a1c2e 0%, #b11226 100%);
+      transition: transform .2s ease, box-shadow .2s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #authScreen .auth-btn:hover:not(:disabled) {
+      transform: translateY(-1px); box-shadow: 0 6px 16px rgba(177,18,38,.32);
+    }
+    #authScreen .auth-btn:disabled { opacity: .65; cursor: not-allowed; }
+    #authScreen .auth-link {
+      display: block; width: 100%; background: none; border: none;
+      color: #6c757d; font-size: .85rem; margin-top: .9rem;
+      cursor: pointer; text-decoration: underline; font-family: inherit;
+    }
+    #authScreen .auth-chip {
+      background: #f1f3f5; border-left: 4px solid #b11226;
+      border-radius: 8px; padding: .7rem .9rem; margin-bottom: 1.15rem;
+    }
+    #authScreen .auth-chip strong { display: block; font-size: .92rem; color: #212529; }
+    #authScreen .auth-chip small { color: #6c757d; font-size: .8rem; }
+    #authScreen .auth-note {
+      background: #fff8e1; border: 1px solid #ffe08a; border-radius: 8px;
+      padding: .75rem .9rem; font-size: .82rem; color: #664d03;
+      line-height: 1.55; margin-bottom: 1.15rem;
+    }
+    #authScreen .auth-alert {
+      display: none; background: #f8d7da; border: 1px solid #f5c2c7;
+      color: #842029; border-radius: 8px; padding: .65rem .85rem;
+      font-size: .85rem; margin-bottom: 1rem; line-height: 1.5;
+    }
+    #authScreen .auth-hint { font-size: .78rem; color: #868e96; margin: -.65rem 0 1rem; }
+    #dashboard-app-container .btn-logout {
+      border-radius: 5px; color: #fff; background: #b11226;
+      height: 36px; min-height: 36px; max-height: 36px;
+      padding: .375rem .875rem; line-height: 1.5; margin: 0; border: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap; cursor: pointer; font-weight: 500;
+    }
+    #dashboard-app-container .btn-logout:hover {
+      background: #8e0e1e; transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(177,18,38,.3);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============ HALAMAN LOGIN MAHASISWA ============ -->
+<div id="authScreen">
+  <div class="auth-card">
+    <img src="https://hukum.upnvj.ac.id/wp-content/uploads/2025/10/WhatsApp-Image-2025-10-14-at-13.45.20-1.png" class="auth-logo" alt="Logo UPNVJ">
+    <p class="auth-title">Dashboard Usulan Judul &amp; Pembimbing Tesis</p>
+    <p class="auth-sub">Program Studi Hukum Program Magister<br>Fakultas Hukum UPN "Veteran" Jakarta</p>
+
+    <div id="authAlert" class="auth-alert"></div>
+
+    <!-- Langkah 1: NIM -->
+    <div id="authStepNim">
+      <label for="authNim">NIM</label>
+      <input type="text" id="authNim" placeholder="Contoh: 2310631010001" autocomplete="username" inputmode="numeric">
+      <p class="auth-hint">Gunakan NIM yang Anda pakai saat mengajukan judul tesis.</p>
+      <button type="button" class="auth-btn" id="btnCekNim" onclick="AuthApp.cekNim()">Lanjut</button>
+    </div>
+
+    <!-- Langkah 2a: Login -->
+    <div id="authStepLogin" style="display: none;">
+      <div class="auth-chip">
+        <strong id="authNamaLogin">-</strong>
+        <small id="authNimLogin">-</small>
+      </div>
+      <label for="authPassword">Password</label>
+      <input type="password" id="authPassword" placeholder="Masukkan password Anda" autocomplete="current-password">
+      <button type="button" class="auth-btn" id="btnLogin" onclick="AuthApp.login()">Masuk</button>
+      <button type="button" class="auth-link" onclick="AuthApp.kembali()">Gunakan NIM lain</button>
+    </div>
+
+    <!-- Langkah 2b: Buat akun -->
+    <div id="authStepRegister" style="display: none;">
+      <div class="auth-chip">
+        <strong id="authNamaDaftar">-</strong>
+        <small id="authNimDaftar">-</small>
+      </div>
+      <div class="auth-note">
+        NIM ini belum memiliki akun. Buat password sekarang, lalu gunakan NIM dan password tersebut setiap kali membuka dashboard.
+      </div>
+      <label for="authPassBaru">Password baru</label>
+      <input type="password" id="authPassBaru" placeholder="Minimal 6 karakter" autocomplete="new-password">
+      <label for="authPassKonfirmasi">Ulangi password</label>
+      <input type="password" id="authPassKonfirmasi" placeholder="Ketik ulang password" autocomplete="new-password">
+      <button type="button" class="auth-btn" id="btnDaftar" onclick="AuthApp.daftar()">Simpan dan masuk</button>
+      <button type="button" class="auth-link" onclick="AuthApp.kembali()">Gunakan NIM lain</button>
+    </div>
+  </div>
+</div>
+
+<div id="dashboard-app-container" style="display: none;">
+  <div class="app-content">
+    <div class="py-4 text-center">
+      <img src="https://hukum.upnvj.ac.id/wp-content/uploads/2025/10/WhatsApp-Image-2025-10-14-at-13.45.20-1.png" class="logo-upn" alt="Logo UPNVJ" style="width: 10%;">
+      <h3 style="font-family: roboto;" class="fw-bold mb-3">Dashboard Usulan Judul & Pembimbing Tesis</h3>
+      <p class="text-muted">Program Studi Hukum Program Magister<br>Fakultas Hukum Universitas Pembangunan Nasional "Veteran" Jakarta</p>
+    </div>
+
+    <div class="container mb-5">
+            <div class="row mb-4">
+        <div class="col-12 mb-3">
+          <div class="stats-card" style="text-align: left;">
+            <div style="display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; justify-content: space-between;">
+              <div>
+                <p style="margin: 0 0 .35rem; font-size: .85rem; opacity: .85;">Selamat datang,</p>
+                <h3 id="profNama" style="font-size: 1.35rem; margin: 0 0 .4rem;">-</h3>
+                <p style="margin: 0; font-size: .9rem;">
+                  NIM <span id="profNIM">-</span> &nbsp;|&nbsp; Konsentrasi <span id="profKonsentrasi">-</span>
+                </p>
+              </div>
+              <div>
+                <p style="margin: 0 0 .3rem; font-size: .85rem; opacity: .85;">Status pengajuan</p>
+                <p id="profStatus" style="margin: 0; font-weight: 700; font-size: 1.05rem;">-</p>
+                <p style="margin: .35rem 0 0; font-size: .78rem; opacity: .8;">Diajukan <span id="profTanggal">-</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-section">
+        <div class="section-title">
+          <div><i class="bi bi-table"></i> Data Pendaftaran</div>
+                    <div class="action-buttons">
+            <button class="btn-refresh" onclick="DashboardApp.loadData()">
+              <i style="color: white;" class="bi bi-arrow-clockwise me-1"></i> Muat ulang
+            </button>
+            <button class="btn-logout" onclick="AuthApp.logout()">
+              <i style="color: white;" class="bi bi-box-arrow-right me-1"></i> Keluar
+            </button>
+          </div>
+        </div>
+
+        <div id="loadingIndicator" class="loading">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-3 text-muted">Memuat data pendaftaran...</p>
+        </div>
+
+        <div id="tableContainer" class="table-container" style="display: none;">
+          <table id="tablePendaftaran" class="table table-striped table-hover" style="width:100%">
+            <thead>
+              <tr>
+                <th width="12%">Data Mahasiswa</th>
+                <th width="8%">Konsentrasi</th>
+                <th width="14%">Usulan Dosen Pembimbing</th>
+                <th width="10%">Usulan Judul Tesis & Rumusan Masalah</th>
+                <th width="10%">Status & Catatan</th>
+                <th width="16%">Dosen Pembimbing yang Di Setujui</th>
+                <th width="14%">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <i class="bi bi-inbox"></i>
+          <h5>Belum Ada Data Pendaftaran</h5>
+          <p class="text-muted">Data pendaftaran akan muncul di sini setelah mahasiswa melakukan pengajuan</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Judul -->
+  <div class="custom-modal-overlay" id="modalDetailJudulOverlay">
+    <div class="custom-modal modal-lg">
+      <div class="custom-modal-header">
+        <h5 class="custom-modal-title"><i class="bi bi-file-text me-2"></i>Detail Usulan Judul Tesis & Rumusan Masalah</h5>
+        <button class="custom-modal-close" onclick="DashboardApp.closeDetailJudulModal()">×</button>
+      </div>
+      <div class="custom-modal-body detail-content">
+        <div class="student-info">
+          <div class="student-info-item">
+            <span class="student-info-label"><i class="bi bi-person-badge me-1"></i>NIM:</span>
+            <span class="student-info-value" id="detailNIM">-</span>
+          </div>
+          <div class="student-info-item">
+            <span class="student-info-label"><i class="bi bi-person me-1"></i>Nama:</span>
+            <span class="student-info-value" id="detailNama">-</span>
+          </div>
+          <div class="student-info-item">
+            <span class="student-info-label"><i class="bi bi-bookmark me-1"></i>Konsentrasi:</span>
+            <span class="student-info-value" id="detailKonsentrasi">-</span>
+          </div>
+          <div class="student-info-item">
+            <span class="student-info-label"><i class="bi bi-person-workspace me-1"></i>Usulan Pembimbing 1:</span>
+            <span class="student-info-value" id="detailDosen1">-</span>
+          </div>
+          <div class="student-info-item">
+            <span class="student-info-label"><i class="bi bi-person-workspace me-1"></i>Usulan Pembimbing 2:</span>
+            <span class="student-info-value" id="detailDosen2">-</span>
+          </div>
+        </div>
+        <div id="detailJudulContent"></div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="DashboardApp.closeDetailJudulModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Status -->
+  <div class="custom-modal-overlay" id="modalStatusOverlay">
+    <div class="custom-modal modal-md">
+      <div class="custom-modal-header" id="statusModalHeader">
+        <h5 class="custom-modal-title" id="statusModalTitle">
+          <i class="bi bi-info-circle-fill me-2"></i>Detail Status
+        </h5>
+        <button class="custom-modal-close" onclick="DashboardApp.closeStatusModal()">×</button>
+      </div>
+      <div class="custom-modal-body">
+        <div id="statusDetailContent"></div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="DashboardApp.closeStatusModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Revisi -->
+  <div class="custom-modal-overlay" id="modalRevisiOverlay">
+    <div class="custom-modal modal-lg">
+      <div class="custom-modal-header">
+        <h5 class="custom-modal-title"><i class="bi bi-pencil-square me-2"></i>Form Revisi</h5>
+        <button class="custom-modal-close" onclick="DashboardApp.closeRevisiModal()">×</button>
+      </div>
+      <div class="custom-modal-body">
+        <input type="hidden" id="revisiNIM">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Jenis Revisi</label>
+          <select class="form-select" id="jenisRevisi">
+            <option value="">-- Pilih Jenis Revisi --</option>
+            <option value="Revisi Judul Tesis 1">Revisi Perbaikan Penulisan Judul Tesis 1</option>
+            <option value="Revisi Judul Tesis 2">Revisi Perbaikan Penulisan Judul Tesis 2</option>
+            <option value="Revisi Judul Tesis 3">Revisi Perbaikan Penulisan Judul Tesis 3</option>
+            <option value="Revisi Rumusan Masalah 1 - Pada Judul Tesis 1">Revisi Rumusan Masalah 1 - Pada Judul Tesis 1</option>
+            <option value="Revisi Rumusan Masalah 2 - Pada Judul Tesis 1">Revisi Rumusan Masalah 2 - Pada Judul Tesis 1</option>
+            <option value="Revisi Rumusan Masalah 1 & 2 - Pada Judul Tesis 1">Revisi Rumusan Masalah 1 & 2 - Pada Judul Tesis 1</option>
+            <option value="Revisi Rumusan Masalah 1 - Pada Judul Tesis 2">Revisi Rumusan Masalah 1 - Pada Judul Tesis 2</option>
+            <option value="Revisi Rumusan Masalah 2 - Pada Judul Tesis 2">Revisi Rumusan Masalah 2 - Pada Judul Tesis 2</option>
+            <option value="Revisi Rumusan Masalah 1 & 2 - Pada Judul Tesis 2">Revisi Rumusan Masalah 1 & 2 - Pada Judul Tesis 2</option>
+            <option value="Revisi Rumusan Masalah 1 - Pada Judul Tesis 3">Revisi Rumusan Masalah 1 - Pada Judul Tesis 3</option>
+            <option value="Revisi Rumusan Masalah 2 - Pada Judul Tesis 3">Revisi Rumusan Masalah 2 - Pada Judul Tesis 3</option>
+            <option value="Revisi Rumusan Masalah 1 & 2 - Pada Judul Tesis 3">Revisi Rumusan Masalah 1 & 2 - Pada Judul Tesis 3</option>
+          </select>
+        </div>
+        <div class="mb-3" id="inputJudulContainer" style="display: none;">
+          <label class="form-label fw-bold">Judul Baru</label>
+          <textarea class="form-control" id="judulBaru" rows="4" placeholder="Masukkan judul yang baru"></textarea>
+        </div>
+        <div class="mb-3" id="inputRumusanContainer" style="display: none;">
+          <label class="form-label fw-bold">Rumusan Masalah Baru</label>
+          <textarea class="form-control" id="rumusanBaru" rows="5" placeholder="Masukkan rumusan masalah yang baru"></textarea>
+        </div>
+        <div id="inputRumusanGandaContainer" style="display: none;">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Rumusan Masalah 1 Baru</label>
+            <textarea class="form-control" id="rumusanGanda1" rows="4" placeholder="Masukkan rumusan masalah 1 yang baru"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Rumusan Masalah 2 Baru</label>
+            <textarea class="form-control" id="rumusanGanda2" rows="4" placeholder="Masukkan rumusan masalah 2 yang baru"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="DashboardApp.closeRevisiModal()">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitRevisi" onclick="DashboardApp.submitRevisi()">
+          <i class="bi bi-check-circle me-1"></i> Simpan Revisi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Upload -->
+  <div class="custom-modal-overlay" id="modalUploadOverlay">
+    <div class="custom-modal modal-md">
+      <div class="custom-modal-header">
+        <h5 class="custom-modal-title"><i class="bi bi-cloud-upload me-2"></i>Upload Kesediaan Pembimbing</h5>
+        <button class="custom-modal-close" onclick="DashboardApp.closeUploadModal()">×</button>
+      </div>
+      <div class="custom-modal-body">
+        <input type="hidden" id="uploadNIM">
+        <div id="uploadAlert" class="alert alert-warning" style="display: none; margin-bottom: 1rem;">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <span id="uploadAlertText"></span>
+        </div>
+        <div class="file-upload-area" id="fileUploadArea">
+          <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: #0d6efd;"></i>
+          <p class="mt-3 mb-2 fw-bold">Klik atau Drag & Drop File di Sini</p>
+          <p class="text-muted small">Format: PDF | Maksimal: 1 MB</p>
+          <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+        </div>
+        <div id="fileInfo" class="mt-3" style="display: none;">
+          <div class="alert alert-info d-flex align-items-center">
+            <i class="bi bi-file-pdf-fill me-2" style="font-size: 1.5rem;"></i>
+            <div>
+              <strong id="fileName"></strong><br>
+              <small id="fileSize"></small>
+            </div>
+          </div>
+        </div>
+        <div id="uploadProgress" class="mt-3" style="display: none;">
+          <div class="progress">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+          </div>
+          <p class="text-center mt-2 small text-muted">Mengupload file...</p>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="DashboardApp.closeUploadModal()">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnUpload" onclick="DashboardApp.submitUpload()" disabled>
+          <i class="bi bi-upload me-1"></i> Upload File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Perubahan Judul Tesis -->
+  <div class="custom-modal-overlay" id="modalPerubahanJudulTesisOverlay">
+    <div class="custom-modal modal-lg">
+      <div class="custom-modal-header" style="background: linear-gradient(135deg, #e67e00 0%, #c96800 100%);">
+        <h5 class="custom-modal-title">
+          <i class="bi bi-pencil-square me-2"></i>Perubahan Judul Tesis & Rumusan Masalah
+        </h5>
+        <button class="custom-modal-close" onclick="DashboardApp.closePerubahanJudulTesisModal()">×</button>
+      </div>
+      <div class="custom-modal-body upload-with-changes-body">
+        <input type="hidden" id="perubahanJudulTesisNIM">
+        <input type="hidden" id="perubahanJudulTesisNum">
+        <input type="hidden" id="perubahanJudulTesisStatus">
+
+        <!-- Info judul yang disetujui saat ini -->
+        <div class="approved-judul-info" id="approvedJudulInfoTesis">
+          <div class="info-label"><i class="bi bi-check-circle-fill"></i> Judul yang Disetujui Saat Ini</div>
+          <div class="info-content" id="approvedJudulTextTesis">-</div>
+        </div>
+
+        <!-- Alert perhatian -->
+        <div class="alert" style="background: #fff3cd; border: 1px solid #ffc107; border-left: 4px solid #e6ac00; padding: 0.875rem 1rem; margin-bottom: 1.25rem;">
+          <div style="font-weight: 700; color: #7a5c00; margin-bottom: 0.25rem;">
+            <i class="bi bi-info-circle-fill me-2"></i>Perhatian
+          </div>
+          <div style="color: #5a4200; font-size: 0.9rem; line-height: 1.5;">
+            Isikan judul tesis final beserta rumusan masalah 1 & 2 yang sudah disepakati bersama dosen pembimbing. Data ini akan menimpa judul yang sebelumnya disetujui.
+          </div>
+        </div>
+
+        <!-- Form judul & rumusan -->
+        <div class="judul-perubahan-section">
+          <div class="section-header">
+            <i class="bi bi-pencil-fill"></i>
+            <h6>Isi Judul Tesis Final & Rumusan Masalah</h6>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold"><i class="bi bi-file-text me-1"></i>Judul Tesis Final <span style="color: #dc3545;">*</span></label>
+            <textarea class="form-control" id="perubahanJudulTesis" rows="3" placeholder="Masukkan judul tesis yang sudah final dan disepakati dengan dosen pembimbing..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold"><i class="bi bi-1-circle me-1"></i>Rumusan Masalah 1 <span style="color: #dc3545;">*</span></label>
+            <textarea class="form-control" id="perubahanRumusan1Tesis" rows="2" placeholder="Masukkan rumusan masalah 1 yang sudah final..."></textarea>
+          </div>
+          <div class="mb-3" style="margin-bottom: 0 !important;">
+            <label class="form-label fw-bold"><i class="bi bi-2-circle me-1"></i>Rumusan Masalah 2 <span style="color: #dc3545;">*</span></label>
+            <textarea class="form-control" id="perubahanRumusan2Tesis" rows="2" placeholder="Masukkan rumusan masalah 2 yang sudah final..."></textarea>
+          </div>
+        </div>
+
+        <!-- Divider upload -->
+        <div class="upload-section-divider">
+          <span><i class="bi bi-cloud-upload me-1"></i>Upload Kesediaan Pembimbing</span>
+        </div>
+
+        <!-- Alert file error / warning -->
+        <div id="perubahanJudulUploadAlert" class="alert" style="display: none; margin-bottom: 1rem;"></div>
+
+        <!-- Drag & Drop area -->
+        <div class="file-upload-area" id="fileUploadAreaTesis">
+          <i class="bi bi-cloud-arrow-up" style="font-size: 2.5rem; color: #0d6efd;"></i>
+          <p class="mt-2 mb-1 fw-bold">Klik atau Drag & Drop File di Sini</p>
+          <p class="text-muted small">Format: PDF | Maksimal: 1 MB <span style="color: #dc3545; font-weight: 600;">*Wajib</span></p>
+          <input type="file" id="fileInputTesis" accept=".pdf" style="display: none;">
+        </div>
+
+        <div id="fileInfoTesis" class="mt-3" style="display: none;">
+          <div class="alert alert-info d-flex align-items-center">
+            <i class="bi bi-file-pdf-fill me-2" style="font-size: 1.5rem;"></i>
+            <div>
+              <strong id="fileNameTesis"></strong><br>
+              <small id="fileSizeTesis"></small>
+            </div>
+          </div>
+        </div>
+
+        <div id="uploadProgressTesis" class="mt-3" style="display: none;">
+          <div class="progress">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+          </div>
+          <p class="text-center mt-2 small text-muted">Mengupload file...</p>
+        </div>
+      </div>
+
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnBatalPerubahanJudul" onclick="DashboardApp.closePerubahanJudulTesisModal()">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitPerubahanJudul"
+          onclick="DashboardApp.submitPerubahanJudulTesis()"
+          style="background: linear-gradient(135deg, #e67e00 0%, #c96800 100%); border: none;">
+          <i class="bi bi-check2-circle me-1"></i> Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal Ajukan Ulang -->
+  <div class="custom-modal-overlay" id="modalAjukanUlangOverlay">
+    <div class="custom-modal modal-lg">
+      <div class="custom-modal-header">
+        <h5 class="custom-modal-title"><i class="bi bi-arrow-repeat me-2"></i>Form Pengajuan Ulang</h5>
+        <button class="custom-modal-close" onclick="DashboardApp.closeAjukanUlangModal()">×</button>
+      </div>
+      <div class="custom-modal-body" style="max-height: 70vh; overflow-y: auto;">
+        <input type="hidden" id="ajukanUlangNIM">
+        
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>
+          <strong>Informasi:</strong> Silakan isi kembali judul tesis dan rumusan masalah yang telah diperbaiki.
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Usulan Dosen Pembimbing 1 <span style="color: red;">*</span></label>
+          <select class="form-select" id="ajukanUlangDosen1" required>
+            <option value="">-- Pilih Dosen Pembimbing 1 --</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Usulan Dosen Pembimbing 2 <span style="color: red;">*</span></label>
+          <select class="form-select" id="ajukanUlangDosen2" required>
+            <option value="">-- Pilih Dosen Pembimbing 2 --</option>
+          </select>
+        </div>
+
+        <div class="mb-4" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 3px solid #0d6efd;">
+          <h6 class="fw-bold mb-3"><i class="bi bi-1-circle-fill me-2"></i>Judul Tesis 1</h6>
+          <div class="mb-3">
+            <label class="form-label">Judul <span style="color: red;">*</span></label>
+            <textarea class="form-control" id="ajukanUlangJudul1" rows="3" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rumusan Masalah 1 <span style="color: red;">*</span></label>
+            <textarea class="form-control" id="ajukanUlangRumusan1_1" rows="2" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rumusan Masalah 2 <span style="color: red;">*</span></label>
+            <textarea class="form-control" id="ajukanUlangRumusan1_2" rows="2" required></textarea>
+          </div>
+        </div>
+
+        <div class="mb-4" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 3px solid #198754;">
+          <h6 class="fw-bold mb-3"><i class="bi bi-2-circle-fill me-2"></i>Judul Tesis 2</h6>
+          <div class="mb-3">
+            <label class="form-label">Judul <span style="color: red;">*</span></label>
+            <textarea class="form-control" id="ajukanUlangJudul2" rows="3" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rumusan Masalah 1 <span style="color: red;">*</span></label>
+            <textarea class="form-control" id="ajukanUlangRumusan2_1" rows="2" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rumusan Masalah 2 <span style="color: red;">*</span></label>
+            <textarea class="form-control" id="ajukanUlangRumusan2_2" rows="2" required></textarea>
+          </div>
+        </div>
+
+        <div class="mb-4" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 3px solid #ffc107;">
+          <h6 class="fw-bold mb-3"><i class="bi bi-3-circle-fill me-2"></i>Judul Tesis 3 <span class="text-muted small">(Opsional)</span></h6>
+          <div class="mb-3">
+            <label class="form-label">Judul</label>
+            <textarea class="form-control" id="ajukanUlangJudul3" rows="3"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rumusan Masalah 1</label>
+            <textarea class="form-control" id="ajukanUlangRumusan3_1" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rumusan Masalah 2</label>
+            <textarea class="form-control" id="ajukanUlangRumusan3_2" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="DashboardApp.closeAjukanUlangModal()">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitAjukanUlang" onclick="DashboardApp.submitAjukanUlang()">
+          <i class="bi bi-send me-1"></i> Kirim Pengajuan Ulang
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+const DashboardApp = (function() {
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzRVruXp_kGH1HxF6x8yl4wGkaIQZTBQvJNlI424sMNW8hrdfiK0t_d13wRd0frmqZEpg/exec';
+  
+  let dataTable = null;
+  let selectedFile = null;
+  let selectedFileTesis = null;
+  let allData = [];
+  const sudahPerbaikanSet = new Set(); // NIM yang sudah submit perbaikan di sesi ini
+    let isSearchActive = false;
+
+  // Token sesi mahasiswa, dikirim pada setiap aksi yang mengubah data.
+  function getToken() {
+    return (window.MhsSession && window.MhsSession.token) || '';
+  }
+  function getNim() {
+    return (window.MhsSession && window.MhsSession.nim) || '';
+  }
+  
+  const DOSEN_LIST = [
+    'Prof. Dr. Bambang Waluyo',
+    'Prof. Dr. Wicipto Setiadi',
+    'Prof. Dr. Taufiqurrohman Syahuri',
+    'Dr. Ahmad Ahsin Thohari',
+    'Dr. Muhammad Helmi Fahrozi',
+    'Dr. Irsyaf Marsal',
+    'Dr. Diani Sadiawati',
+    'Dr. Irwan Triadi',
+    'Dr. Kaharuddin',
+    'Dr. Atik Winanti',
+    'Dr. Suherman',
+    'Dr. Wardani Rizkianti',
+    'Dr. Andriyanto Adhi Nugroho',
+    'Dr. Iwan Erar Joesoef',
+    'Dr. Heru Sugiyono',
+    'Dr. Aurora Jillena Meliala',
+    'Dr. Muthia Sakti',
+    'Dr. Handar Subhandi Bakhtiar',
+    'Dr. dr. Abdul Kolib',
+    'Dr. Slamet Tri Wahyudi',
+    'Dr. Beniharmoni Harefa',
+    'Dr. Supardi'
+  ];
+
+
+  
+  // ============================================================
+  // DOWNLOAD TEMPLATE KESEDIAAN PEMBIMBING (sama seperti asli)
+  // ============================================================
+  async function downloadTemplateKesediaan(nim) {
+  const row = allData.find(r => String(r[2]).trim() === nim);
+  if (!row) {
+    Swal.fire({ icon: 'error', title: 'Data Tidak Ditemukan', text: 'Data mahasiswa tidak ditemukan.', confirmButtonColor: '#dc3545' });
+    return;
+  }
+
+  // Ambil data dengan indeks yang sesuai (struktur Tesis)
+  const nama       = String(row[1]  || '').trim();
+  const nimMhs     = String(row[2]  || '').trim();
+  const status     = String(row[15] || '').trim();
+  const pb1        = String(row[17] || '').trim();
+  const pb2        = String(row[18] || '').trim();
+
+  let judulTesis = '';
+  if      (status === 'Judul Tesis 1 Di Setujui') judulTesis = String(row[6]  || '');
+  else if (status === 'Judul Tesis 2 Di Setujui') judulTesis = String(row[9]  || '');
+  else if (status === 'Judul Tesis 3 Di Setujui') judulTesis = String(row[12] || '');
+
+  // Escape HTML entities
+  const xe = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  const bulanId = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  const tanggal = `${now.getDate()} ${bulanId[now.getMonth()]} ${now.getFullYear()}`;
+
+  Swal.fire({ title:'Membuat template...', text:'Mohon tunggu sebentar.', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+
+  try {
+    // ── 1. Load JSZip jika belum ada ──────────────────────────────
+    if (typeof JSZip === 'undefined') {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    // ── 2. Coba ambil logo melalui beberapa proxy ─────────────────
+    const LOGO_URL = 'https://hukum.upnvj.ac.id/wp-content/uploads/2025/10/WhatsApp-Image-2025-10-14-at-13.45.20-1.png';
+    const fetchAttempts = [
+      () => fetch(LOGO_URL),
+      () => fetch(`https://images.weserv.nl/?url=${encodeURIComponent(LOGO_URL)}&output=png`),
+      () => fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(LOGO_URL)}`),
+      () => fetch(`https://corsproxy.io/?${encodeURIComponent(LOGO_URL)}`),
+    ];
+
+    let logoBytes = null;
+    for (const attempt of fetchAttempts) {
+      try {
+        const resp = await attempt();
+        if (resp.ok) {
+          const ab = await resp.arrayBuffer();
+          if (ab.byteLength > 1000) {
+            logoBytes = new Uint8Array(ab);
+            break;
+          }
+        }
+      } catch (e) {
+        console.warn('Logo fetch attempt gagal, coba berikutnya...', e.message);
+      }
+    }
+    const hasLogo = !!logoBytes;
+
+    // ── 3. Helper untuk paragraf ─────────────────────────────────
+    const wp = (text, { sz=24, bold=false, align='left', before=0, after=0, borderTop=false, borderBottom=false } = {}) => {
+      const b  = bold ? '<w:b/><w:bCs/>' : '';
+      const bt = borderTop    ? `<w:top    w:val="single" w:sz="4"  w:space="1" w:color="000000"/>` : '';
+      const bb = borderBottom ? `<w:bottom w:val="single" w:sz="24" w:space="1" w:color="000000"/>` : '';
+      const bdr= (bt||bb) ? `<w:pBdr>${bt}${bb}</w:pBdr>` : '';
+      return `<w:p>
+  <w:pPr><w:jc w:val="${align}"/>${bdr}<w:spacing w:before="${before}" w:after="${after}"/>
+    <w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>${b}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>
+  </w:pPr>
+  <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>${b}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>
+    <w:t xml:space="preserve">${xe(text)}</w:t>
+  </w:r>
+</w:p>`;
+    };
+
+    // ── 4. Helper untuk sel tabel (dengan border) ─────────────────
+    // ── 4. Helper untuk sel tabel (dengan border) ─────────────────
+const tc = (w, text, { bold=false, vAlign='top', minH=0, align='left' } = {}) => {
+  const b  = bold ? '<w:b/><w:bCs/>' : '';
+  const mh = minH ? `<w:trHeight w:val="${minH}" w:hRule="atLeast"/>` : '';
+  return `<w:tc>
+  <w:tcPr>
+    <w:tcW w:w="${w}" w:type="dxa"/>
+    <w:vAlign w:val="${vAlign}"/>
+    <w:tcBorders>
+      <w:top    w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:left   w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:right  w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+    </w:tcBorders>
+  </w:tcPr>
+  <w:p>
+    <w:pPr>
+      <w:jc w:val="${align}"/>
+      <w:spacing w:before="60" w:after="60"/>
+    </w:pPr>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>${b}
+        <w:sz w:val="24"/><w:szCs w:val="24"/>
+      </w:rPr>
+      <w:t xml:space="preserve">${xe(text)}</w:t>
+    </w:r>
+  </w:p>
+</w:tc>`;
+};
+
+    // ── 5. Helper untuk sel tanda tangan (tanpa border) – dua kolom ──
+    const ttdTc = (label, name) => {
+      const displayName = xe(name) || '( ........................................ )';
+      return `<w:tc>
+  <w:tcPr>
+    <w:tcW w:w="4393" w:type="dxa"/> <!-- 8787/2 ≈ 4393 -->
+    <w:tcBorders>
+      <w:top    w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+      <w:left   w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+      <w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+      <w:right  w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+    </w:tcBorders>
+  </w:tcPr>
+  ${wp(label, {sz:24, bold:true, align:'center', before:0, after:1200})}
+  <w:p>
+    <w:pPr>
+      <w:jc w:val="center"/>
+      <w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>
+      <w:spacing w:before="0" w:after="80"/>
+      <w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>
+    </w:pPr>
+  </w:p>
+  <w:p>
+    <w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/>
+      <w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:bCs/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>
+    </w:pPr>
+    <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:bCs/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${displayName}</w:t></w:r>
+  </w:p>
+</w:tc>`;
+    };
+
+    // ── 6. XML gambar (jika ada) ─────────────────────────────────
+    const imgXml = hasLogo ? `<w:r>
+  <w:rPr><w:noProof/></w:rPr>
+  <w:drawing>
+    <wp:anchor distT="0" distB="0" distL="114300" distR="114300"
+               simplePos="0" relativeHeight="251658752" behindDoc="0"
+               locked="0" layoutInCell="1" allowOverlap="1"
+               xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+      <wp:simplePos x="0" y="0"/>
+      <wp:positionH relativeFrom="column"><wp:posOffset>-476250</wp:posOffset></wp:positionH>
+      <wp:positionV relativeFrom="paragraph"><wp:posOffset>53340</wp:posOffset></wp:positionV>
+      <wp:extent cx="1083310" cy="1079500"/>
+      <wp:effectExtent l="0" t="0" r="0" b="0"/>
+      <wp:wrapNone/>
+      <wp:docPr id="1" name="LogoUPNVJ"/>
+      <wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>
+      <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+          <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+            <pic:nvPicPr><pic:cNvPr id="1" name="LogoUPNVJ"/><pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr>
+            <pic:blipFill><a:blip r:embed="rId1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+            <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1083310" cy="1079500"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+          </pic:pic>
+        </a:graphicData>
+      </a:graphic>
+    </wp:anchor>
+  </w:drawing>
+</w:r>` : '';
+
+    // ── 7. Sel logo ──────────────────────────────────────────────
+    const logoCellXml = hasLogo
+      ? `<w:tc><w:tcPr><w:tcW w:w="1134" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/><w:ind w:hanging="709"/><w:jc w:val="center"/></w:pPr>${imgXml}</w:p></w:tc>`
+      : `<w:tc><w:tcPr><w:tcW w:w="1134" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/><w:pBdr><w:top w:val="single" w:sz="4" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0"/><w:ind w:left="200" w:right="200"/></w:pPr><w:r><w:t>UPNVJ</w:t></w:r></w:p></w:tc>`;
+
+    // ── 8. Header Word (kop surat) ───────────────────────────────
+    const xmlHeader = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+       xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+       xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+       xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+       xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+  <w:tbl><w:tblPr><w:tblW w:w="10224" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr>
+  <w:tblGrid><w:gridCol w:w="1134"/><w:gridCol w:w="9090"/></w:tblGrid>
+  <w:tr>${logoCellXml}<w:tc><w:tcPr><w:tcW w:w="9090" w:type="dxa"/><w:tcMar><w:left w:w="160" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>
+    <w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1276"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr><w:t>${xe('KEMENTERIAN PENDIDIKAN TINGGI, SAINS,')}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1276"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr><w:t>${xe('DAN TEKNOLOGI')}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1276" w:right="-828"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr><w:t>${xe('UNIVERSITAS PEMBANGUNAN NASIONAL \u201cVETERAN\u201d JAKARTA')}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1276"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr><w:t>${xe('FAKULTAS HUKUM')}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:before="6" w:after="0"/><w:ind w:left="-1276"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>${xe('Jalan Rumah Sakit Fatmawati, Pondok Labu, Jakarta Selatan 12450')}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1276"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>${xe('Telepon 021-7656971 , Fax 021-7656904')}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1276"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>${xe('Laman : hukum.upnvj.ac.id , e-mail: fh@upnvj.ac.id')}</w:t></w:r></w:p>
+  </w:tc></w:tr></w:tbl><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="24" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="10" w:after="0"/><w:ind w:left="-1100" w:right="-1100"/></w:pPr></w:p>
+</w:hdr>`;
+
+    // ── 9. File XML lainnya ──────────────────────────────────────
+    const xmlContentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml"  ContentType="application/xml"/>
+  ${hasLogo ? '<Default Extension="png" ContentType="image/png"/>' : ''}
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/header1.xml"  ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+  <Override PartName="/word/styles.xml"   ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
+</Types>`;
+
+    const xmlRootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+
+    const xmlDocRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+</Relationships>`;
+
+    const xmlHeaderRels = hasLogo ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/></Relationships>` : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+
+    // ── 10. Dokumen utama (body) ─────────────────────────────────
+    const xmlDoc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    ${wp('SURAT KESEDIAAN DOSEN PEMBIMBING TESIS', {sz:28, bold:true, align:'center', before:200, after:80})}
+    ${wp('Program Studi Hukum Program Magister', {sz:24, align:'center', before:0, after:0})}
+    ${wp('Fakultas Hukum Universitas Pembangunan Nasional \u201cVeteran\u201d Jakarta', {sz:24, align:'center', before:0, after:240})}
+    <w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="0" w:after="240"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:pPr>
+      <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">Saya yang bertanda tangan di bawah ini, menyatakan </w:t></w:r>
+      <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:bCs/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>BERSEDIA / TIDAK BERSEDIA</w:t></w:r>
+      <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">*) untuk menjadi Dosen Pembimbing dari mahasiswa:</w:t></w:r>
+    </w:p>
+    <w:tbl><w:tblPr><w:tblW w:w="8787" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tblBorders><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="115" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar></w:tblPr>
+      <w:tblGrid><w:gridCol w:w="2460"/><w:gridCol w:w="264"/><w:gridCol w:w="6063"/></w:tblGrid>
+      <w:tr>${tc(2460,'Nama',{bold:true})}${tc(264,':')}${tc(6063,nama)}</w:tr>
+      <w:tr>${tc(2460,'NIM',{bold:true})}${tc(264,':')}${tc(6063,nimMhs)}</w:tr>
+      <w:tr>${tc(2460,'Judul Tesis',{bold:true})}${tc(264,':')}${tc(6063, judulTesis, { align:'both' })}</w:tr>
+      <w:tr>${tc(2460,'Pertimbangan**)',{bold:true})}${tc(264,':')}<w:tc><w:tcPr><w:tcW w:w="6063" w:type="dxa"/><w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tcBorders></w:tcPr>${wp('.................................................................................................',{sz:24,align:'left',before:60,after:60})}${wp('.................................................................................................',{sz:24,align:'left',before:60,after:60})}${wp('.................................................................................................',{sz:24,align:'left',before:60,after:60})}</w:tc></w:tr>
+    </w:tbl>
+    ${wp('Demikian surat pernyataan ini dibuat agar dapat dipergunakan sebagaimana mestinya.',{sz:24,align:'both',before:240,after:0})}
+    ${wp(`Jakarta, ${tanggal}`,{sz:24,align:'right',before:200,after:0})}
+    <w:tbl><w:tblPr><w:tblW w:w="8787" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellSpacing w:w="100" w:type="dxa"/><w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders></w:tblPr>
+      <w:tblGrid><w:gridCol w:w="4393"/><w:gridCol w:w="4393"/></w:tblGrid>
+      <w:tr>
+        ${ttdTc('Dosen Pembimbing 1,', pb1)}
+        ${ttdTc('Dosen Pembimbing 2,', pb2)}
+      </w:tr>
+    </w:tbl>
+    ${wp('*) Dicoret yang tidak dipilih', {sz:20, align:'left', before:280, after:0})}
+    ${wp('**) Diisi apabila tidak bersedia', {sz:20, align:'left', before:0, after:0})}
+    <w:sectPr><w:headerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1418" w:bottom="1418" w:left="1440" w:header="284" w:footer="709" w:gutter="0"/></w:sectPr>
+  </w:body>
+</w:document>`;
+
+    const xmlStyles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>`;
+
+    const xmlSettings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="708"/></w:settings>`;
+
+    // ── 11. Kemas ke ZIP ────────────────────────────────────────
+    const zip = new JSZip();
+    zip.file('[Content_Types].xml',          xmlContentTypes);
+    zip.file('_rels/.rels',                  xmlRootRels);
+    zip.file('word/document.xml',            xmlDoc);
+    zip.file('word/_rels/document.xml.rels', xmlDocRels);
+    zip.file('word/header1.xml',             xmlHeader);
+    zip.file('word/_rels/header1.xml.rels',  xmlHeaderRels);
+    zip.file('word/styles.xml',              xmlStyles);
+    zip.file('word/settings.xml',            xmlSettings);
+    if (hasLogo) zip.file('word/media/logo.png', logoBytes);
+
+    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const url  = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Template_Kesediaan_Tesis_${nimMhs}_${nama.replace(/\s+/g,'_')}.docx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    Swal.fire({
+      icon:'success', title:'Template Berhasil Diunduh!',
+      html:`<p>Template surat kesediaan untuk <strong>${xe(nama)}</strong><br>(NIM: ${xe(nimMhs)}) berhasil dibuat.</p>
+            <p style="font-size:0.85rem;color:#6c757d;margin-top:8px;"><i class="bi bi-info-circle me-1"></i>Template<strong> Kesediaan Pembimbing berhasil terdownload</strong> silahkan mendatangi dosen pembimbing untuk mengajukan kesediaan.${!hasLogo ? '<br><span class="text-warning">Logo tidak dapat dimuat, diganti dengan teks "UPNVJ".</span>' : ''}</p>`,
+      timer:5000, timerProgressBar:true,
+      showConfirmButton:true, confirmButtonText:'OK', confirmButtonColor:'#0d6efd'
+    });
+  } catch(err) {
+    console.error('Template error:', err);
+    Swal.fire({ icon:'error', title:'Gagal Membuat Template', text:'Terjadi kesalahan: '+err.message, confirmButtonColor:'#dc3545' });
+  }
+}
+
+  // ============================================================
+  // MODAL KONFIRMASI JUDUL (tidak berubah)
+  // ============================================================
+  // ============================================================
+  // KONFIRMASI UPLOAD — SWEETALERT (menggantikan custom modal)
+  // ============================================================
+  function openKonfirmasiJudulModal(nim, judulNum) {
+    const row = allData.find(r => String(r[2]).trim() === nim);
+    if (!row) return;
+
+    // index JS (0-based): col7=index6, col8=index7, col9=index8 dst.
+    const judulIdx  = 6 + (judulNum - 1) * 3;   // 6 → J1, 9 → J2, 12 → J3
+    const judulText = String(row[judulIdx] || '-');
+
+    Swal.fire({
+      title: '<i class="bi bi-question-circle-fill" style="color:#e67e00;font-size:2rem;"></i>',
+      html: `
+        <div style="margin-top:.5rem;text-align:left;">
+          <p style="font-size:1.05rem;font-weight:600;color:#212529;margin-bottom:.75rem;">
+            Apakah ada perubahan judul setelah mengajukan kesediaan ke dosen pembimbing?
+          </p>
+          <div style="background:#d1e7dd;border-left:4px solid #198754;border-radius:8px;
+                      padding:.75rem 1rem;margin-bottom:.75rem;">
+            <div style="font-size:.78rem;font-weight:700;color:#0f5132;margin-bottom:.3rem;">
+              JUDUL TESIS ${judulNum} YANG DISETUJUI:
+            </div>
+            <div style="font-size:.88rem;color:#1a6b44;line-height:1.6;">${judulText}</div>
+          </div>
+          <p style="font-size:.85rem;color:#6c757d;margin:0;">
+            Pilih <strong>"Ya, Ada Perubahan"</strong> jika judul atau rumusan masalah berubah.<br>
+            Pilih <strong>"Tidak, Langsung Upload"</strong> jika judul tetap sama.
+          </p>
+        </div>`,
+      showCancelButton: true,
+      showDenyButton:   true,
+      confirmButtonText: '<i class="bi bi-pencil-fill me-1"></i> Ya, Ada Perubahan',
+      denyButtonText:    '<i class="bi bi-cloud-upload me-1"></i> Tidak, Langsung Upload',
+      cancelButtonText:  'Batal',
+      confirmButtonColor: '#e67e00',
+      denyButtonColor:    '#483d8b',
+      cancelButtonColor:  '#6c757d',
+      width: '560px',
+      padding: '2rem',
+      allowOutsideClick: false,
+    }).then((swalResult) => {
+      if (swalResult.isConfirmed) {
+        // Ada perubahan → buka modal isi judul final
+        setTimeout(() => {
+          const r = allData.find(rd => String(rd[2]).trim() === nim);
+          document.getElementById('perubahanJudulTesisNIM').value   = nim;
+          document.getElementById('perubahanJudulTesisNum').value   = judulNum;
+          document.getElementById('perubahanJudulTesis').value      = '';
+          document.getElementById('perubahanRumusan1Tesis').value   = '';
+          document.getElementById('perubahanRumusan2Tesis').value   = '';
+          document.getElementById('fileInfoTesis').style.display    = 'none';
+          document.getElementById('uploadProgressTesis').style.display = 'none';
+          document.getElementById('fileInputTesis').value           = '';
+          selectedFileTesis = null;
+
+          // Simpan status di hidden field
+          const currentStatus = r ? String(r[15]).trim() : '';
+          document.getElementById('perubahanJudulTesisStatus').value = currentStatus;
+
+          // Populate info judul yang disetujui
+          if (r) {
+            let judulDisetujui = '', rum1 = '', rum2 = '';
+            if (currentStatus === 'Judul Tesis 1 Di Setujui') { judulDisetujui = r[6]; rum1 = r[7]; rum2 = r[8]; }
+            else if (currentStatus === 'Judul Tesis 2 Di Setujui') { judulDisetujui = r[9]; rum1 = r[10]; rum2 = r[11]; }
+            else if (currentStatus === 'Judul Tesis 3 Di Setujui') { judulDisetujui = r[12]; rum1 = r[13]; rum2 = r[14]; }
+            let infoHtml = `<div style="margin-bottom:0.3rem;"><strong>Judul:</strong> ${judulDisetujui || '-'}</div>`;
+            if (rum1) infoHtml += `<div style="margin-bottom:0.3rem;"><strong>RM 1:</strong> ${rum1}</div>`;
+            if (rum2) infoHtml += `<div><strong>RM 2:</strong> ${rum2}</div>`;
+            document.getElementById('approvedJudulTextTesis').innerHTML = infoHtml;
+
+            // Alert jika sudah ada file sebelumnya
+            const hasFile = r[21] && r[21] !== '-' && String(r[21]).trim() !== '';
+            const alertEl = document.getElementById('perubahanJudulUploadAlert');
+            if (hasFile) {
+              alertEl.className = 'alert alert-warning';
+              alertEl.innerHTML = '<i class="bi bi-info-circle-fill me-2"></i><strong>Perhatian:</strong> File kesediaan sebelumnya akan otomatis diganti jika Anda mengupload file baru.';
+              alertEl.style.display = 'block';
+            } else {
+              alertEl.style.display = 'none';
+            }
+          }
+
+          document.getElementById('btnSubmitPerubahanJudul').disabled = false;
+          document.getElementById('btnSubmitPerubahanJudul').innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan Perubahan';
+          document.getElementById('modalPerubahanJudulTesisOverlay').classList.add('active');
+          document.body.style.overflow = 'hidden';
+        }, 300);
+      } else if (swalResult.isDenied) {
+        // Tidak ada perubahan → langsung upload
+        setTimeout(() => openUploadModal(nim), 300);
+      }
+    });
+  }
+
+  // (backward-compat stubs removed — konfirmasi modal diganti SweetAlert)
+
+
+  function closePerubahanJudulTesisModal() {
+    document.getElementById('modalPerubahanJudulTesisOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+    document.getElementById('fileInputTesis').value = '';
+    document.getElementById('fileInfoTesis').style.display = 'none';
+    document.getElementById('perubahanJudulUploadAlert').style.display = 'none';
+    document.getElementById('uploadProgressTesis').style.display = 'none';
+    selectedFileTesis = null;
+    const btnSubmit = document.getElementById('btnSubmitPerubahanJudul');
+    btnSubmit.disabled = false;
+    btnSubmit.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan Perubahan';
+  }
+
+  function submitPerubahanJudulTesis() {
+    const nim          = document.getElementById('perubahanJudulTesisNIM').value.trim();
+    const judulNum     = parseInt(document.getElementById('perubahanJudulTesisNum').value);
+    const statusDisetujui = document.getElementById('perubahanJudulTesisStatus').value;
+    const judul        = document.getElementById('perubahanJudulTesis').value.trim();
+    const rumusan1     = document.getElementById('perubahanRumusan1Tesis').value.trim();
+    const rumusan2     = document.getElementById('perubahanRumusan2Tesis').value.trim();
+
+    if (!judul)    { Swal.fire({ icon: 'warning', title: 'Judul Belum Diisi', text: 'Mohon isi judul tesis final!', confirmButtonColor: '#e67e00' }); return; }
+    if (!rumusan1) { Swal.fire({ icon: 'warning', title: 'Rumusan Masalah 1 Belum Diisi', text: 'Mohon isi rumusan masalah 1!', confirmButtonColor: '#e67e00' }); return; }
+    if (!rumusan2) { Swal.fire({ icon: 'warning', title: 'Rumusan Masalah 2 Belum Diisi', text: 'Mohon isi rumusan masalah 2!', confirmButtonColor: '#e67e00' }); return; }
+    if (!selectedFileTesis) {
+      Swal.fire({ icon: 'warning', title: 'File Belum Dipilih', text: 'Mohon upload file kesediaan pembimbing (PDF, maks. 1 MB)!', confirmButtonColor: '#e67e00' });
+      return;
+    }
+
+    let judulCol = judulNum; // judulNum sudah 1/2/3
+
+    const btnSubmit = document.getElementById('btnSubmitPerubahanJudul');
+    const btnBatal  = document.getElementById('btnBatalPerubahanJudul');
+    const btnClose  = document.querySelector('#modalPerubahanJudulTesisOverlay .custom-modal-close');
+
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+    if (btnBatal) { btnBatal.disabled = true; btnBatal.style.opacity = '0.5'; }
+    if (btnClose) { btnClose.disabled = true; btnClose.style.opacity = '0.5'; btnClose.style.pointerEvents = 'none'; }
+
+    Swal.fire({ title: 'Menyimpan Perubahan...', html: 'Mohon tunggu, jangan refresh atau close halaman.', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
+
+    const resetButtons = () => {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan Perubahan';
+      if (btnBatal) { btnBatal.disabled = false; btnBatal.style.opacity = '1'; }
+      if (btnClose) { btnClose.disabled = false; btnClose.style.opacity = '1'; btnClose.style.pointerEvents = 'auto'; }
+    };
+
+    document.getElementById('uploadProgressTesis').style.display = 'block';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const base64Data = e.target.result.split(',')[1];
+            const requestData = {
+        action: 'uploadFileWithChanges',
+        token: getToken(),
+        nim, statusDisetujui, judulCol,
+        judulBaru: judul, rumusan1Baru: rumusan1, rumusan2Baru: rumusan2,
+        fileName: selectedFileTesis.name, fileData: base64Data
+      };
+      fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(requestData) })
+        .then(r => r.text())
+        .then(textResponse => {
+          document.getElementById('uploadProgressTesis').style.display = 'none';
+          let result;
+          try { result = JSON.parse(textResponse); } catch { result = { status: 'success' }; }
+          if (result.status === 'success' || textResponse.includes('success')) {
+            closePerubahanJudulTesisModal();
+            Swal.fire({ icon: 'success', title: 'Berhasil Disimpan!', html: `<p>Perubahan judul Tesis ${judulNum} dan file kesediaan berhasil disimpan.</p>`, timer: 3500, timerProgressBar: true, showConfirmButton: false, willClose: loadData });
+          } else {
+            resetButtons();
+            Swal.fire({ icon: 'error', title: 'Gagal', text: result.message || 'Terjadi kesalahan', confirmButtonColor: '#dc3545' });
+          }
+        })
+        .catch(error => {
+          document.getElementById('uploadProgressTesis').style.display = 'none';
+          resetButtons();
+          Swal.fire({ icon: 'error', title: 'Terjadi Kesalahan', html: `<p><strong>Error:</strong> ${error.message}</p>`, confirmButtonColor: '#ffc107' });
+        });
+    };
+    reader.readAsDataURL(selectedFileTesis);
+  }
+
+
+  // ============================================================
+  // Fungsi-fungsi lain (status, search, detail, revisi, upload, ajukan ulang) tetap sama persis seperti aslinya
+  // ============================================================
+  function openStatusModal(rowData) {
+    const status = String(rowData[15]).trim();
+    const keterangan = rowData[16] || '-';
+    const isEmpty = !keterangan || keterangan === '-' || keterangan.trim() === '' || keterangan.trim() === '-';
+    
+    let contentHTML = '';
+    let headerClass = '';
+    let iconClass = '';
+    let modalTitle = '';
+    let headerColor = '';
+    
+    if (status === 'Catatan Verifikator') {
+      headerClass = 'verifikator'; iconClass = 'bi-chat-square-text-fill';
+      modalTitle = 'Catatan dari Verifikator';
+      headerColor = 'linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%)';
+      contentHTML = `<div class="status-detail-content verifikator">
+        <div class="status-detail-header verifikator"><i class="bi bi-info-circle-fill"></i><h6>Informasi dari Tim Verifikator</h6></div>
+        <div class="status-keterangan-content verifikator">
+          ${!isEmpty ? keterangan.replace(/\n/g, '<br>') : '<em style="color: #6c757d;">Belum ada catatan dari verifikator</em>'}
+        </div></div>`;
+    } else if (status === 'Di Tolak') {
+      headerClass = 'danger'; iconClass = 'bi-x-circle-fill';
+      modalTitle = 'Status: Ditolak';
+      headerColor = 'linear-gradient(135deg, #dc3545 0%, #bb2d3b 100%)';
+      contentHTML = `<div class="status-detail-content danger">
+        <div class="status-ditolak-message">
+          <p><i class="bi bi-exclamation-triangle-fill"></i>Semua usulan judul maupun dosen pembimbing ditolak. Silakan ajukan ulang.</p>
+        </div>`;
+    } else if (status === 'Di Setujui dengan Perbaikan') {
+      headerClass = 'warning'; iconClass = 'bi-exclamation-circle-fill';
+      modalTitle = 'Status: Disetujui dengan Perbaikan';
+      headerColor = 'linear-gradient(135deg, #fd7e14 0%, #e8590c 100%)';
+      contentHTML = `<div class="status-detail-content warning">
+        <div class="status-detail-header warning"><i class="bi bi-check-circle-fill"></i><h6>Disetujui dengan Catatan Perbaikan</h6></div>
+        <p style="margin-bottom: 1rem; color: #495057;">Pengajuan Anda telah disetujui dengan beberapa catatan perbaikan yang perlu dilakukan.</p>`;
+    } else if (status === 'Judul Tesis 1 Di Setujui' || status === 'Judul Tesis 2 Di Setujui' || status === 'Judul Tesis 3 Di Setujui') {
+      headerClass = 'success'; iconClass = 'bi-check-circle-fill';
+      modalTitle = 'Status: Disetujui';
+      headerColor = 'linear-gradient(135deg, #198754 0%, #146c43 100%)';
+      let judulTANum = 0, judulText = '', rumusan1 = '', rumusan2 = '';
+      if (status === 'Judul Tesis 1 Di Setujui') { judulTANum=1; judulText=rowData[6]; rumusan1=rowData[7]; rumusan2=rowData[8]; }
+      else if (status === 'Judul Tesis 2 Di Setujui') { judulTANum=2; judulText=rowData[9]; rumusan1=rowData[10]; rumusan2=rowData[11]; }
+      else if (status === 'Judul Tesis 3 Di Setujui') { judulTANum=3; judulText=rowData[12]; rumusan1=rowData[13]; rumusan2=rowData[14]; }
+      contentHTML = `<div class="status-detail-content success">
+        <div class="status-detail-header success"><i class="bi bi-check-circle-fill"></i><h6>Judul Tesis ${judulTANum} yang Disetujui</h6></div>
+        <div class="mb-3"><strong style="color:#495057;display:block;margin-bottom:0.5rem;"><i class="bi bi-file-text me-2" style="color:#0d6efd;"></i>Judul:</strong>
+        <div class="status-judul-text">${judulText||'-'}</div></div>
+        <div class="status-rumusan-item"><div class="status-rumusan-label"><i class="bi bi-1-circle-fill"></i>Rumusan Masalah 1:</div><div class="status-rumusan-text">${rumusan1||'-'}</div></div>
+        <div class="status-rumusan-item"><div class="status-rumusan-label"><i class="bi bi-2-circle-fill"></i>Rumusan Masalah 2:</div><div class="status-rumusan-text">${rumusan2||'-'}</div></div>`;
+    } else {
+      headerClass='success'; iconClass='bi-info-circle-fill'; modalTitle='Detail Status'; headerColor='#0d6efd';
+      contentHTML=`<div class="status-detail-content success"><p>${status}</p>`;
+    }
+    
+    if (status !== 'Catatan Verifikator' && !isEmpty) {
+      contentHTML += `<div class="status-keterangan-section">
+        <div class="status-keterangan-header ${headerClass}"><i class="bi bi-chat-left-text-fill"></i>Catatan dari Verifikator:</div>
+        <div class="status-keterangan-content ${headerClass}"><b style="color: red;">${keterangan}</b></div>
+      </div>`;
+    }
+    contentHTML += '</div>';
+    
+    document.getElementById('statusModalTitle').innerHTML = `<i class="bi ${iconClass} me-2"></i>${modalTitle}`;
+    document.getElementById('statusModalHeader').style.background = headerColor;
+    document.getElementById('statusDetailContent').innerHTML = contentHTML;
+    document.getElementById('modalStatusOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeStatusModal() {
+    document.getElementById('modalStatusOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function performSearch() {
+    const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!searchTerm) {
+      Swal.fire({ icon: 'warning', title: 'Input Kosong', text: 'Silakan masukkan NIM atau Nama untuk pencarian', confirmButtonColor: '#ffc107' });
+      return;
+    }
+    const filteredData = allData.filter(row => {
+      const nim = String(row[2]).toLowerCase();
+      const nama = String(row[1]).toLowerCase();
+      return nim.includes(searchTerm) || nama.includes(searchTerm);
+    });
+    if (filteredData.length === 0) {
+      Swal.fire({ icon: 'info', title: 'Tidak Ditemukan', text: 'Data dengan NIM atau Nama tersebut tidak ditemukan', confirmButtonColor: '#0d6efd' });
+      return;
+    }
+    isSearchActive = true;
+    document.getElementById('btnClearSearch').style.display = 'inline-block';
+    displayData(filteredData, searchTerm);
+  }
+  
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    isSearchActive = false;
+    document.getElementById('btnClearSearch').style.display = 'none';
+    displayData(allData);
+  }
+  
+  function highlightText(text, searchTerm) {
+    if (!searchTerm || !isSearchActive) return text;
+    const regex = new RegExp(`(${searchTerm})`, 'gi');
+    return text.replace(regex, '<span class="highlight-search">$1</span>');
+  }
+  
+    document.addEventListener('DOMContentLoaded', function() {
+    const inputCari = document.getElementById('searchInput');
+    if (inputCari) {
+      inputCari.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') performSearch();
+      });
+    }
+  });
+
+  function openDetailJudulModal(rowData) {
+    document.getElementById('detailNIM').textContent = rowData[2];
+    document.getElementById('detailNama').textContent = rowData[1];
+    document.getElementById('detailKonsentrasi').textContent = rowData[3] || '-';
+    document.getElementById('detailDosen1').textContent = rowData[4] || '-';
+    document.getElementById('detailDosen2').textContent = rowData[5] || '-';
+    
+    let contentHTML = '';
+    if (rowData[6] && rowData[6] !== '-') {
+      contentHTML += '<div class="judul-item"><div class="judul-title"><i class="bi bi-1-circle-fill me-1"></i>Usulan Judul Tesis 1:</div>';
+      contentHTML += '<div style="margin-bottom: 0.5rem; line-height: 1.6;">' + rowData[6] + '</div>';
+      if (rowData[7] && rowData[7] !== '-') contentHTML += '<div class="rumusan-item"><strong>• Rumusan Masalah 1:</strong> ' + rowData[7] + '</div>';
+      if (rowData[8] && rowData[8] !== '-') contentHTML += '<div class="rumusan-item"><strong>• Rumusan Masalah 2:</strong> ' + rowData[8] + '</div>';
+      contentHTML += '</div>';
+    }
+    if (rowData[9] && rowData[9] !== '-') {
+      contentHTML += '<div class="judul-item"><div class="judul-title"><i class="bi bi-2-circle-fill me-1"></i>Usulan Judul Tesis 2:</div>';
+      contentHTML += '<div style="margin-bottom: 0.5rem; line-height: 1.6;">' + rowData[9] + '</div>';
+      if (rowData[10] && rowData[10] !== '-') contentHTML += '<div class="rumusan-item"><strong>• Rumusan Masalah 1:</strong> ' + rowData[10] + '</div>';
+      if (rowData[11] && rowData[11] !== '-') contentHTML += '<div class="rumusan-item"><strong>• Rumusan Masalah 2:</strong> ' + rowData[11] + '</div>';
+      contentHTML += '</div>';
+    }
+    if (rowData[12] && rowData[12] !== '-') {
+      contentHTML += '<div class="judul-item"><div class="judul-title"><i class="bi bi-3-circle-fill me-1"></i>Usulan Judul Tesis 3:</div>';
+      contentHTML += '<div style="margin-bottom: 0.5rem; line-height: 1.6;">' + rowData[12] + '</div>';
+      if (rowData[13] && rowData[13] !== '-') contentHTML += '<div class="rumusan-item"><strong>• Rumusan Masalah 1:</strong> ' + rowData[13] + '</div>';
+      if (rowData[14] && rowData[14] !== '-') contentHTML += '<div class="rumusan-item"><strong>• Rumusan Masalah 2:</strong> ' + rowData[14] + '</div>';
+      contentHTML += '</div>';
+    }
+    if (!contentHTML) contentHTML = '<p class="text-muted text-center">Tidak ada data judul dan rumusan masalah</p>';
+    
+    document.getElementById('detailJudulContent').innerHTML = contentHTML;
+    document.getElementById('modalDetailJudulOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDetailJudulModal() {
+    document.getElementById('modalDetailJudulOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function openRevisiModal(nim) {
+    document.getElementById('revisiNIM').value = nim;
+    document.getElementById('jenisRevisi').value = '';
+    document.getElementById('judulBaru').value = '';
+    document.getElementById('rumusanBaru').value = '';
+    document.getElementById('inputJudulContainer').style.display = 'none';
+    document.getElementById('inputRumusanContainer').style.display = 'none';
+    document.getElementById('inputRumusanGandaContainer').style.display = 'none';
+    document.getElementById('modalRevisiOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeRevisiModal() {
+    document.getElementById('modalRevisiOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function openUploadModal(nim) {
+    document.getElementById('uploadNIM').value = nim;
+    selectedFile = null;
+    document.getElementById('fileInfo').style.display = 'none';
+    document.getElementById('uploadProgress').style.display = 'none';
+    document.getElementById('uploadAlert').style.display = 'none';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('btnUpload').disabled = true;
+    
+    const row = allData.find(r => String(r[2]).trim() === nim);
+    if (row) {
+      const revisiValue = String(row[19]).trim().toLowerCase();
+      const hasFile = row[21] && row[21] !== '-';
+      const isKesediaan = revisiValue.match(/^kesediaan\s*(\d*)$/);
+      if (isKesediaan && hasFile) {
+        const displayNum = isKesediaan[1] || '1';
+        const alertDiv = document.getElementById('uploadAlert');
+        document.getElementById('uploadAlertText').innerHTML = `<strong>Upload Kesediaan ${displayNum}:</strong> File sebelumnya akan otomatis dihapus saat Anda upload file baru.`;
+        alertDiv.className = 'alert alert-warning'; alertDiv.style.display = 'block';
+      } else if (revisiValue === 'upload ulang' && hasFile) {
+        const alertDiv = document.getElementById('uploadAlert');
+        document.getElementById('uploadAlertText').innerHTML = '<strong>Upload Ulang:</strong> File sebelumnya akan otomatis dihapus saat Anda upload file baru.';
+        alertDiv.className = 'alert alert-warning'; alertDiv.style.display = 'block';
+      }
+    }
+    document.getElementById('modalUploadOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeUploadModal() {
+    document.getElementById('modalUploadOverlay').classList.remove('active');
+    document.getElementById('uploadAlert').style.display = 'none';
+    document.getElementById('fileInput').value = '';
+    document.body.style.overflow = '';
+  }
+
+  function openAjukanUlangModal(nim, namaLengkap) {
+    document.getElementById('ajukanUlangNIM').value = nim;
+    ['ajukanUlangDosen1', 'ajukanUlangDosen2'].forEach((id, idx) => {
+      const sel = document.getElementById(id);
+      sel.innerHTML = `<option value="">-- Pilih Dosen Pembimbing ${idx + 1} --</option>`;
+      DOSEN_LIST.forEach(dosen => {
+        const option = document.createElement('option');
+        option.value = dosen; option.textContent = dosen;
+        sel.appendChild(option);
+      });
+    });
+    ['ajukanUlangDosen1','ajukanUlangDosen2','ajukanUlangJudul1','ajukanUlangRumusan1_1','ajukanUlangRumusan1_2',
+     'ajukanUlangJudul2','ajukanUlangRumusan2_1','ajukanUlangRumusan2_2',
+     'ajukanUlangJudul3','ajukanUlangRumusan3_1','ajukanUlangRumusan3_2'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('modalAjukanUlangOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAjukanUlangModal() {
+    document.getElementById('modalAjukanUlangOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('custom-modal-overlay')) {
+      if (e.target.id === 'modalRevisiOverlay') closeRevisiModal();
+      else if (e.target.id === 'modalUploadOverlay') closeUploadModal();
+      else if (e.target.id === 'modalDetailJudulOverlay') closeDetailJudulModal();
+      else if (e.target.id === 'modalStatusOverlay') closeStatusModal();
+      else if (e.target.id === 'modalAjukanUlangOverlay') closeAjukanUlangModal();
+      else if (e.target.id === 'modalPerubahanJudulTesisOverlay') closePerubahanJudulTesisModal();
+    }
+  });
+
+  document.getElementById('jenisRevisi').addEventListener('change', function() {
+    const judulContainer = document.getElementById('inputJudulContainer');
+    const rumusanContainer = document.getElementById('inputRumusanContainer');
+    const rumusanGandaContainer = document.getElementById('inputRumusanGandaContainer');
+    const val = this.value;
+    judulContainer.style.display = 'none'; rumusanContainer.style.display = 'none'; rumusanGandaContainer.style.display = 'none';
+    document.getElementById('judulBaru').value = ''; document.getElementById('rumusanBaru').value = '';
+    document.getElementById('rumusanGanda1').value = ''; document.getElementById('rumusanGanda2').value = '';
+    if (val.includes('Revisi Judul Tesis')) judulContainer.style.display = 'block';
+    else if (val.includes('1 & 2')) rumusanGandaContainer.style.display = 'block';
+    else if (val.includes('Revisi Rumusan Masalah')) rumusanContainer.style.display = 'block';
+  });
+
+  function loadData() {
+    document.getElementById('loadingIndicator').style.display = 'block';
+    document.getElementById('tableContainer').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'none';
+        const urlData = SCRIPT_URL + '?action=getMyData'
+      + '&nim=' + encodeURIComponent(getNim())
+      + '&token=' + encodeURIComponent(getToken());
+    return fetch(urlData)
+      .then(response => response.json())
+      .then(result => {
+        if (result.status === 'unauthorized') {
+          document.getElementById('loadingIndicator').style.display = 'none';
+          AuthApp.sesiHabis();
+          return;
+        }
+        if (result.status === 'success') {
+          if (result.data && result.data.length > 0) {
+            allData = result.data;
+            displayData(result.data);
+            updateStats(result.data);
+            document.getElementById('tableContainer').style.display = 'block';
+          } else {
+            document.getElementById('emptyState').style.display = 'block';
+          }
+        } else {
+          Swal.fire({ icon: 'error', title: 'Gagal Memuat Data', text: result.message, confirmButtonColor: '#dc3545' });
+        }
+        document.getElementById('loadingIndicator').style.display = 'none';
+      })
+      .catch(() => {
+        Swal.fire({ icon: 'error', title: 'Terjadi Kesalahan', text: 'Gagal memuat data dari server', confirmButtonColor: '#dc3545' });
+        document.getElementById('loadingIndicator').style.display = 'none';
+      });
+  }
+
+  function displayData(data, searchTerm = '') {
+    const tableBody = document.getElementById('tableBody');
+    if (dataTable) dataTable.destroy();
+    tableBody.innerHTML = '';
+
+    data.forEach((row) => {
+      const tr = document.createElement('tr');
+      const status = String(row[15] || '').trim();
+      
+      let statusButton = '';
+      if (status === 'Judul Tesis 1 Di Setujui' || status === 'Judul Tesis 2 Di Setujui' || status === 'Judul Tesis 3 Di Setujui') {
+        statusButton = `<button class="btn-lihat-status" onclick='DashboardApp.openStatusModal(${JSON.stringify(row).replace(/'/g, "&apos;")})'>
+          <i class="bi bi-eye-fill"></i> Lihat Status</button>`;
+      } else if (status === 'Di Tolak') {
+        statusButton = `<button class="btn-lihat-status btn-lihat-status-danger" onclick='DashboardApp.openStatusModal(${JSON.stringify(row).replace(/'/g, "&apos;")})'>
+          <i class="bi bi-eye-fill"></i> Lihat Status</button>`;
+      } else if (status === 'Di Setujui dengan Perbaikan') {
+        statusButton = `<button class="btn-lihat-status btn-lihat-status-warning" onclick='DashboardApp.openStatusModal(${JSON.stringify(row).replace(/'/g, "&apos;")})'>
+          <i class="bi bi-eye-fill"></i> Lihat Status</button>`;
+      } else if (status === 'Catatan Verifikator') {
+        statusButton = `<button class="btn-catatan-verifikator" onclick='DashboardApp.openStatusModal(${JSON.stringify(row).replace(/'/g, "&apos;")})'>
+          <i class="bi bi-chat-square-text-fill"></i> Lihat Catatan</button>`;
+      } else if (!status || status === '' || status === '-') {
+        statusButton = '<span class="badge-status badge-pending">Menunggu Verifikasi</span>';
+      } else {
+        statusButton = '<span class="badge-status badge-pending">' + status + '</span>';
+      }
+      
+      const dosenDisetujui1 = String(row[17] || '').trim();
+      const dosenDisetujui2 = String(row[18] || '').trim();
+      const approvalStatus  = String(row[24] || '').trim();
+      const isApproved      = approvalStatus && (approvalStatus.includes('APPROVED') || approvalStatus.includes('CHANGED'));
+      
+      let dosenCell = '';
+      const hasDosen1 = dosenDisetujui1 && dosenDisetujui1 !== '-';
+      const hasDosen2 = dosenDisetujui2 && dosenDisetujui2 !== '-';
+      if (hasDosen1 || hasDosen2) {
+        if (isApproved) {
+          dosenCell = '<div class="dosen-approved-wrapper">';
+          if (hasDosen1) dosenCell += `<div class="dosen-approved-pb1"><i class="bi bi-person-check-fill me-1"></i><strong>PB1:</strong> ${dosenDisetujui1}</div>`;
+          if (hasDosen2) dosenCell += `<div class="dosen-approved-pb2"><i class="bi bi-person-check-fill me-1"></i><strong>PB2:</strong> ${dosenDisetujui2}</div>`;
+          dosenCell += '</div>';
+        } else {
+          dosenCell = '<div style="text-align:center;"><span class="text-muted small"><i class="bi bi-lock-fill me-1"></i>Menunggu Approval</span></div>';
+        }
+      } else {
+        dosenCell = '<span class="text-muted">-</span>';
+      }
+      
+      const usulanPB1 = String(row[4] || '-').trim();
+      const usulanPB2 = String(row[5] || '-').trim();
+      const dosenUsulanCell = `<div style="display:flex;flex-direction:column;gap:0.3rem;">
+        <span class="dosen-badge-pb1"><i class="bi bi-person-fill me-1"></i>PB1: ${usulanPB1}</span>
+        <span class="dosen-badge-pb2"><i class="bi bi-person-fill me-1"></i>PB2: ${usulanPB2}</span>
+      </div>`;
+      
+      const btnDetailJudul = `<button class="btn-detail-judul" onclick='DashboardApp.openDetailJudulModal(${JSON.stringify(row).replace(/'/g, "&apos;")})'>
+        <i class="bi bi-eye-fill"></i>Lihat Detail</button>`;
+      
+      let actionButtons = '';
+      const revisiValue = String(row[19] || '').trim().toLowerCase();
+      
+      if (revisiValue === 'ulang') {
+        actionButtons += `<button class="btn-action btn-ajukan-ulang" onclick="DashboardApp.openAjukanUlangModal('${row[2]}', '${String(row[1]).replace(/'/g, "\\'")}')">
+          <i class="bi bi-arrow-repeat me-1"></i>Ajukan Ulang</button>`;
+      } else if (revisiValue.startsWith('revisi ')) {
+        const revisiNum = String(row[19]).trim().replace(/revisi /i, '');
+        actionButtons += `<button class="btn-action btn-revisi" onclick="DashboardApp.openRevisiModal('${row[2]}')">
+          <i class="bi bi-pencil-square me-1"></i>Revisi Disini ${revisiNum}</button>`;
+      } else if (revisiValue.startsWith('sudah revisi') && !sudahPerbaikanSet.has(String(row[2]).trim())) {
+        const revisiNum = String(row[19]).trim().replace(/sudah revisi /i, '');
+        actionButtons += `<button class="btn-action btn-completed" disabled>
+          <i class="bi bi-check-circle me-1"></i>Sudah Revisi Ke ${revisiNum}</button>`;
+      }
+      
+      const isStatusDisetujui = status === 'Judul Tesis 1 Di Setujui' || status === 'Judul Tesis 2 Di Setujui' || status === 'Judul Tesis 3 Di Setujui';
+      if (isStatusDisetujui && isApproved) {
+        const hasFile          = row[21] && row[21] !== '-' && String(row[21]).trim() !== '';
+        const isKesediaan      = revisiValue.match(/^kesediaan\s*(\d*)$/);
+        const isSudahKesediaan = revisiValue.match(/^sudah (upload |)kesediaan\s*(\d*)$/i);
+        const isSudahUploadUlang = revisiValue === 'sudah upload ulang';
+
+        if (revisiValue === 'ulang') {
+          // tidak tampilkan upload
+        } else if (sudahPerbaikanSet.has(String(row[2]).trim())) {
+  const judulNum = status === 'Judul Tesis 1 Di Setujui' ? 1 : status === 'Judul Tesis 2 Di Setujui' ? 2 : 3;
+  const hasFile = row[21] && row[21] !== '-' && String(row[21]).trim() !== '';
+  const isSudahKesediaan = revisiValue.match(/^sudah (upload |)kesediaan\s*(\d*)$/i);
+  const isSudahUploadUlang = revisiValue === 'sudah upload ulang';
+
+  if (isSudahKesediaan || isSudahUploadUlang || hasFile) {
+    // File sudah diupload — tampilkan tombol selesai
+    const num = isSudahKesediaan ? (isSudahKesediaan[2] || '1') : '';
+    const label = isSudahUploadUlang
+      ? 'Sudah Upload Ulang'
+      : (isSudahKesediaan ? `Sudah Upload Kesediaan ${num}` : 'Sudah Upload Kesediaan');
+    actionButtons += `<button class="btn-action btn-completed" disabled>
+      <i class="bi bi-check-circle me-1"></i>${label}</button>`;
+  } else {
+    // Belum upload — tampilkan tombol perbaikan + upload
+    actionButtons += `
+      <div class="upload-action-group">
+        <button class="btn-action btn-completed" disabled>
+          <i class="bi bi-pencil-check me-1"></i>Sudah Melakukan Perbaikan
+        </button>
+        <button class="btn-action btn-upload" onclick="DashboardApp.openUploadModal('${row[2]}')">
+          <i class="bi bi-cloud-upload me-1"></i>Upload Kesediaan Pembimbing
+        </button>
+      </div>`;
+  }
+        } else if (isKesediaan || revisiValue === 'upload ulang' || (!hasFile && (revisiValue === '-' || revisiValue === ''))) {
+          const judulNum = status === 'Judul Tesis 1 Di Setujui' ? 1 : status === 'Judul Tesis 2 Di Setujui' ? 2 : 3;
+          const uploadLabel = isKesediaan
+            ? 'Upload Kesediaan' + (isKesediaan[1] ? ' ' + isKesediaan[1] : '')
+            : (revisiValue === 'upload ulang' ? 'Upload Ulang Kesediaan' : 'Upload Kesediaan');
+
+          actionButtons += `
+            <div class="upload-action-group">
+              <button class="btn-action btn-template-kesediaan" onclick="DashboardApp.downloadTemplateKesediaan('${row[2]}')">
+                <i class="bi bi-file-earmark-word-fill"></i> Template Kesediaan
+              </button>
+              <button class="btn-action btn-upload" onclick="DashboardApp.openKonfirmasiJudulModal('${row[2]}', ${judulNum})">
+                <i class="bi bi-cloud-upload me-1"></i>${uploadLabel}
+              </button>
+            </div>`;
+        } else if (isSudahKesediaan) {
+          const num = isSudahKesediaan[2] || '1';
+          actionButtons += `<button class="btn-action btn-completed" disabled><i class="bi bi-check-circle me-1"></i>Sudah Upload Kesediaan ${num}</button>`;
+        } else if (isSudahUploadUlang) {
+          actionButtons += `<button class="btn-action btn-completed" disabled><i class="bi bi-check-circle me-1"></i>Sudah Upload Ulang</button>`;
+        } else if (hasFile) {
+          actionButtons += `<button class="btn-action btn-completed" disabled><i class="bi bi-check-circle me-1"></i>Sudah Upload Kesediaan</button>`;
+        }
+      }
+      
+      if (!actionButtons) actionButtons = '<span class="text-muted small">-</span>';
+      
+      const nim  = searchTerm ? highlightText(String(row[2]), searchTerm) : row[2];
+      const nama = searchTerm ? highlightText(String(row[1]), searchTerm) : row[1];
+      const mahasiswaCell = `<strong>${nim}</strong><br><small>${nama}</small>`;
+      
+      tr.innerHTML = `
+        <td>${mahasiswaCell}</td>
+        <td>${row[3] || '-'}</td>
+        <td>${dosenUsulanCell}</td>
+        <td class="text-center">${btnDetailJudul}</td>
+        <td class="text-center">${statusButton}</td>
+        <td class="text-center">${dosenCell}</td>
+        <td class="text-center">${actionButtons}</td>
+      `;
+      tableBody.appendChild(tr);
+    });
+
+    dataTable = $('#tablePendaftaran').DataTable({
+      language: {
+        url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/id.json',
+        search: "Cari:", lengthMenu: "Tampilkan _MENU_ data per halaman",
+        info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+        infoEmpty: "Tidak ada data", infoFiltered: "(difilter dari _MAX_ total data)",
+        zeroRecords: "Tidak ada data yang cocok",
+        paginate: { first: "Pertama", last: "Terakhir", next: "Selanjutnya", previous: "Sebelumnya" }
+      },
+      order: [[0, 'asc']], pageLength: 10, responsive: true, searching: false
+    });
+  }
+
+    function updateStats(data) {
+    const row = data[0] || [];
+    const isi = (id, nilai) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = nilai || '-';
+    };
+    const status = String(row[15] || '').trim();
+    isi('profNama', String(row[1] || '-'));
+    isi('profNIM', String(row[2] || '-'));
+    isi('profKonsentrasi', String(row[3] || '-'));
+    isi('profStatus', status || 'Menunggu verifikasi');
+    isi('profTanggal', String(row[0] || '-').split(' ')[0]);
+  }
+
+  function isDateThisWeek(dateString, referenceDate) {
+    try {
+      const parts = String(dateString).split(' ')[0].split('/');
+      const date = new Date(parts[2], parts[1] - 1, parts[0]);
+      const currentDay = referenceDate.getDay();
+      const diff = currentDay === 0 ? 6 : currentDay - 1;
+      const weekStart = new Date(referenceDate);
+      weekStart.setDate(referenceDate.getDate() - diff);
+      weekStart.setHours(0, 0, 0, 0);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+      weekEnd.setHours(23, 59, 59, 999);
+      return date >= weekStart && date <= weekEnd;
+    } catch (e) { return false; }
+  }
+  
+  function isDateThisMonth(dateString, referenceDate) {
+    try {
+      const parts = String(dateString).split(' ')[0].split('/');
+      const date = new Date(parts[2], parts[1] - 1, parts[0]);
+      return date.getMonth() === referenceDate.getMonth() && date.getFullYear() === referenceDate.getFullYear();
+    } catch (e) { return false; }
+  }
+
+  function submitRevisi() {
+    const nim = document.getElementById('revisiNIM').value;
+    const jenisRevisi = document.getElementById('jenisRevisi').value;
+    let nilaiRevisi = '', nilaiRevisi2 = '';
+    if (!jenisRevisi) { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Mohon pilih jenis revisi!', confirmButtonColor: '#ffc107' }); return; }
+    if (jenisRevisi.includes('Revisi Judul Tesis') && !jenisRevisi.includes('Rumusan')) {
+      nilaiRevisi = document.getElementById('judulBaru').value.trim();
+      if (!nilaiRevisi) { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Mohon isi judul baru!', confirmButtonColor: '#ffc107' }); return; }
+    } else if (jenisRevisi.includes('1 & 2')) {
+      nilaiRevisi = document.getElementById('rumusanGanda1').value.trim();
+      nilaiRevisi2 = document.getElementById('rumusanGanda2').value.trim();
+      if (!nilaiRevisi || !nilaiRevisi2) { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Mohon isi kedua rumusan masalah baru!', confirmButtonColor: '#ffc107' }); return; }
+    } else if (jenisRevisi.includes('Revisi Rumusan Masalah')) {
+      nilaiRevisi = document.getElementById('rumusanBaru').value.trim();
+      if (!nilaiRevisi) { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Mohon isi rumusan masalah baru!', confirmButtonColor: '#ffc107' }); return; }
+    }
+    const btnSubmit = document.getElementById('btnSubmitRevisi');
+    btnSubmit.disabled = true; btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+    Swal.fire({ title: 'Menyimpan Revisi...', html: 'Mohon tunggu sebentar', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { Swal.showLoading(); } });
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+            body: JSON.stringify({ action: 'updateRevision', token: getToken(), nim, jenisRevisi, nilai: nilaiRevisi, nilai1: nilaiRevisi, nilai2: nilaiRevisi2 })
+    })
+    .then(r => r.text())
+    .then(textResponse => {
+      let result; try { result = JSON.parse(textResponse); } catch (e) { result = { status: 'success' }; }
+      btnSubmit.disabled = false; btnSubmit.innerHTML = '<i class="bi bi-check-circle me-1"></i> Simpan Revisi';
+      if (result.status === 'success' || textResponse.includes('success')) {
+        closeRevisiModal();
+        Swal.fire({ icon: 'success', title: 'Revisi Berhasil Disimpan!', html: `<p>Revisi <strong>${jenisRevisi}</strong> telah berhasil disimpan.</p>`, timer: 2500, timerProgressBar: true, showConfirmButton: false, willClose: () => { loadData(); } });
+      } else {
+        Swal.fire({ icon: 'error', title: 'Revisi Gagal', text: result.message || 'Terjadi kesalahan', confirmButtonColor: '#dc3545' });
+      }
+    })
+    .catch(error => {
+      btnSubmit.disabled = false; btnSubmit.innerHTML = '<i class="bi bi-check-circle me-1"></i> Simpan Revisi';
+      Swal.fire({ icon: 'error', title: 'Terjadi Kesalahan', html: `<p><strong>Error:</strong> ${error.message}</p>`, confirmButtonColor: '#ffc107' });
+    });
+  }
+
+  const fileUploadArea = document.getElementById('fileUploadArea');
+  const fileInput = document.getElementById('fileInput');
+  fileUploadArea.addEventListener('click', () => fileInput.click());
+  fileUploadArea.addEventListener('dragover', (e) => { e.preventDefault(); fileUploadArea.classList.add('drag-over'); });
+  fileUploadArea.addEventListener('dragleave', () => { fileUploadArea.classList.remove('drag-over'); });
+  fileUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault(); fileUploadArea.classList.remove('drag-over');
+    if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => { if (e.target.files.length > 0) handleFileSelect(e.target.files[0]); });
+
+  // ========== FILE UPLOAD EVENTS (Modal Perubahan Judul Tesis) ==========
+  const fileUploadAreaTesis = document.getElementById('fileUploadAreaTesis');
+  const fileInputTesis = document.getElementById('fileInputTesis');
+  fileUploadAreaTesis.addEventListener('click', () => fileInputTesis.click());
+  fileUploadAreaTesis.addEventListener('dragover', (e) => { e.preventDefault(); fileUploadAreaTesis.classList.add('drag-over'); });
+  fileUploadAreaTesis.addEventListener('dragleave', () => { fileUploadAreaTesis.classList.remove('drag-over'); });
+  fileUploadAreaTesis.addEventListener('drop', (e) => {
+    e.preventDefault(); fileUploadAreaTesis.classList.remove('drag-over');
+    if (e.dataTransfer.files.length > 0) handleFileSelectTesis(e.dataTransfer.files[0]);
+  });
+  fileInputTesis.addEventListener('change', (e) => { if (e.target.files.length > 0) handleFileSelectTesis(e.target.files[0]); });
+
+  function handleFileSelectTesis(file) {
+    const alertEl = document.getElementById('perubahanJudulUploadAlert');
+    if (file.type !== 'application/pdf') {
+      alertEl.className = 'alert alert-danger';
+      alertEl.innerHTML = '<i class="bi bi-x-circle-fill me-2"></i>Format file salah! Hanya file PDF yang diperbolehkan.';
+      alertEl.style.display = 'block';
+      document.getElementById('fileInputTesis').value = '';
+      selectedFileTesis = null;
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      alertEl.className = 'alert alert-danger';
+      alertEl.innerHTML = `<i class="bi bi-x-circle-fill me-2"></i>Ukuran file terlalu besar! Maksimal 1 MB. File Anda: ${formatFileSize(file.size)}`;
+      alertEl.style.display = 'block';
+      document.getElementById('fileInputTesis').value = '';
+      selectedFileTesis = null;
+      return;
+    }
+    selectedFileTesis = file;
+    document.getElementById('fileNameTesis').textContent = file.name;
+    document.getElementById('fileSizeTesis').textContent = formatFileSize(file.size);
+    document.getElementById('fileInfoTesis').style.display = 'block';
+    alertEl.style.display = 'none';
+  }
+
+
+  function handleFileSelect(file) {
+    const uploadAlert = document.getElementById('uploadAlert');
+    const uploadAlertText = document.getElementById('uploadAlertText');
+    uploadAlert.style.display = 'none';
+    if (file.type !== 'application/pdf') {
+      uploadAlertText.textContent = 'Format file salah! Hanya file PDF yang diperbolehkan.';
+      uploadAlert.style.display = 'block'; document.getElementById('fileInput').value = ''; return;
+    }
+    if (file.size > 1024 * 1024) {
+      uploadAlertText.textContent = `Ukuran file terlalu besar! Maksimal 1 MB. File Anda: ${formatFileSize(file.size)}`;
+      uploadAlert.style.display = 'block'; document.getElementById('fileInput').value = ''; return;
+    }
+    selectedFile = file;
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = formatFileSize(file.size);
+    document.getElementById('fileInfo').style.display = 'block';
+    document.getElementById('btnUpload').disabled = false;
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024, sizes = ['Bytes', 'KB', 'MB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  }
+
+  function submitUpload() {
+    if (!selectedFile) { Swal.fire({ icon: 'warning', title: 'File Belum Dipilih', text: 'Pilih file terlebih dahulu!', confirmButtonColor: '#0d6efd' }); return; }
+    const nim = document.getElementById('uploadNIM').value;
+    document.getElementById('uploadProgress').style.display = 'block';
+    const btnUpload = document.getElementById('btnUpload');
+    const btnBatal = document.querySelector('#modalUploadOverlay .btn-secondary');
+    const btnClose = document.querySelector('#modalUploadOverlay .custom-modal-close');
+    btnUpload.disabled = true; btnUpload.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengupload...';
+    if (btnBatal) { btnBatal.disabled = true; btnBatal.style.opacity = '0.5'; btnBatal.style.cursor = 'not-allowed'; }
+    if (btnClose) { btnClose.disabled = true; btnClose.style.opacity = '0.5'; btnClose.style.pointerEvents = 'none'; }
+    Swal.fire({ title: 'Mengupload File...', html: 'Mohon tunggu, jangan refresh atau close halaman.', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { Swal.showLoading(); } });
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const base64Data = e.target.result.split(',')[1];
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+                body: JSON.stringify({ action: 'uploadFile', token: getToken(), nim, fileName: selectedFile.name, fileData: base64Data })
+      })
+      .then(r => r.text())
+      .then(textResponse => {
+        document.getElementById('uploadProgress').style.display = 'none';
+        if (btnBatal) { btnBatal.disabled = false; btnBatal.style.opacity = '1'; btnBatal.style.cursor = 'pointer'; }
+        if (btnClose) { btnClose.disabled = false; btnClose.style.opacity = '1'; btnClose.style.pointerEvents = 'auto'; }
+        let result; try { result = JSON.parse(textResponse); } catch (e) { result = { status: 'success' }; }
+        if (result.status === 'success' || textResponse.includes('success')) {
+          closeUploadModal(); selectedFile = null;
+          document.getElementById('fileInfo').style.display = 'none';
+          document.getElementById('fileInput').value = '';
+          btnUpload.disabled = true; btnUpload.innerHTML = '<i class="bi bi-upload me-1"></i> Upload File';
+          const isReupload = result.isReupload || textResponse.includes('upload ulang');
+          Swal.fire({ icon: 'success', title: isReupload ? 'Upload Ulang Berhasil!' : 'Upload Berhasil!',
+            html: isReupload
+              ? '<p>File kesediaan pembimbing berhasil diupload ulang.</p><p class="text-muted small"><i class="bi bi-info-circle me-1"></i>File lama telah dihapus otomatis dari Google Drive.</p>'
+              : '<p>File kesediaan pembimbing berhasil diupload.</p>',
+            timer: 3500, timerProgressBar: true, showConfirmButton: false, willClose: () => { loadData(); } });
+        } else {
+          Swal.fire({ icon: 'error', title: 'Upload Gagal', text: result.message || 'Terjadi kesalahan', confirmButtonColor: '#dc3545' });
+          btnUpload.disabled = false; btnUpload.innerHTML = '<i class="bi bi-upload me-1"></i> Upload File';
+        }
+      })
+      .catch(error => {
+        document.getElementById('uploadProgress').style.display = 'none';
+        if (btnBatal) { btnBatal.disabled = false; btnBatal.style.opacity = '1'; btnBatal.style.cursor = 'pointer'; }
+        if (btnClose) { btnClose.disabled = false; btnClose.style.opacity = '1'; btnClose.style.pointerEvents = 'auto'; }
+        Swal.fire({ icon: 'error', title: 'Terjadi Kesalahan', html: `<p><strong>Error:</strong> ${error.message}</p>`, confirmButtonColor: '#ffc107' });
+        btnUpload.disabled = false; btnUpload.innerHTML = '<i class="bi bi-upload me-1"></i> Upload File';
+      });
+    };
+    reader.readAsDataURL(selectedFile);
+  }
+
+  function submitAjukanUlang() {
+    const nim = document.getElementById('ajukanUlangNIM').value;
+    const dosen1 = document.getElementById('ajukanUlangDosen1').value;
+    const dosen2 = document.getElementById('ajukanUlangDosen2').value;
+    const judul1 = document.getElementById('ajukanUlangJudul1').value.trim();
+    const rumusan1_1 = document.getElementById('ajukanUlangRumusan1_1').value.trim();
+    const rumusan1_2 = document.getElementById('ajukanUlangRumusan1_2').value.trim();
+    const judul2 = document.getElementById('ajukanUlangJudul2').value.trim();
+    const rumusan2_1 = document.getElementById('ajukanUlangRumusan2_1').value.trim();
+    const rumusan2_2 = document.getElementById('ajukanUlangRumusan2_2').value.trim();
+    const judul3 = document.getElementById('ajukanUlangJudul3').value.trim();
+    const rumusan3_1 = document.getElementById('ajukanUlangRumusan3_1').value.trim();
+    const rumusan3_2 = document.getElementById('ajukanUlangRumusan3_2').value.trim();
+    if (!dosen1 || !dosen2) { closeAjukanUlangModal(); setTimeout(() => { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Mohon pilih Dosen Pembimbing 1 dan Dosen Pembimbing 2!', confirmButtonColor: '#ffc107' }); }, 300); return; }
+    if (!judul1 || !rumusan1_1 || !rumusan1_2) { closeAjukanUlangModal(); setTimeout(() => { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Minimal Judul Tesis 1 beserta kedua rumusan masalahnya harus diisi!', confirmButtonColor: '#ffc107' }); }, 300); return; }
+    if (!judul2 || !rumusan2_1 || !rumusan2_2) { closeAjukanUlangModal(); setTimeout(() => { Swal.fire({ icon: 'warning', title: 'Data Tidak Lengkap', text: 'Judul Tesis 2 beserta kedua rumusan masalahnya harus diisi!', confirmButtonColor: '#ffc107' }); }, 300); return; }
+    const btnSubmit = document.getElementById('btnSubmitAjukanUlang');
+    btnSubmit.disabled = true; btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengirim...';
+    Swal.fire({ title: 'Mengirim Pengajuan Ulang...', html: 'Mohon tunggu sebentar', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { Swal.showLoading(); } });
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+            body: JSON.stringify({ action: 'resubmit', token: getToken(), nim, pembimbing1: dosen1, pembimbing2: dosen2, judul1, rumusan1_1, rumusan1_2, judul2, rumusan2_1, rumusan2_2, judul3, rumusan3_1, rumusan3_2 })
+    })
+    .then(r => r.text())
+    .then(textResponse => {
+      let result; try { result = JSON.parse(textResponse); } catch (e) { result = { status: 'success' }; }
+      btnSubmit.disabled = false; btnSubmit.innerHTML = '<i class="bi bi-send me-1"></i> Kirim Pengajuan Ulang';
+      if (result.status === 'success' || textResponse.includes('success')) {
+        closeAjukanUlangModal();
+        Swal.fire({ icon: 'success', title: 'Pengajuan Ulang Berhasil!', html: '<p>Data pengajuan ulang telah berhasil dikirim.</p>', timer: 2500, timerProgressBar: true, showConfirmButton: false, willClose: () => { loadData(); } });
+      } else {
+        Swal.fire({ icon: 'error', title: 'Pengajuan Gagal', text: result.message || 'Terjadi kesalahan', confirmButtonColor: '#dc3545' });
+      }
+    })
+    .catch(error => {
+      btnSubmit.disabled = false; btnSubmit.innerHTML = '<i class="bi bi-send me-1"></i> Kirim Pengajuan Ulang';
+      Swal.fire({ icon: 'error', title: 'Terjadi Kesalahan', html: `<p><strong>Error:</strong> ${error.message}</p>`, confirmButtonColor: '#ffc107' });
+    });
+  }
+
+    // Data dimuat oleh AuthApp setelah login berhasil.
+
+  return {
+    loadData,
+    openDetailJudulModal, closeDetailJudulModal,
+    openStatusModal, closeStatusModal,
+    openRevisiModal, closeRevisiModal,
+    openUploadModal, closeUploadModal,
+    openAjukanUlangModal, closeAjukanUlangModal,
+    submitRevisi, submitUpload, submitAjukanUlang,
+    performSearch, clearSearch,
+    openKonfirmasiJudulModal,
+    closePerubahanJudulTesisModal, submitPerubahanJudulTesis,
+    downloadTemplateKesediaan
+  };
+})();
+</script>
+<script>
+const AuthApp = (function () {
+  // Samakan dengan SCRIPT_URL pada DashboardApp.
+  const SCRIPT_URL  = 'https://script.google.com/macros/s/AKfycbzRVruXp_kGH1HxF6x8yl4wGkaIQZTBQvJNlI424sMNW8hrdfiK0t_d13wRd0frmqZEpg/exec';
+  const STORAGE_KEY = 'sesiMahasiswaTesis';
+
+  const $ = (id) => document.getElementById(id);
+  let nimAktif = '';
+  let namaAktif = '';
+
+  function post(payload) {
+    return fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
+      .then(r => r.text())
+      .then(t => {
+        try { return JSON.parse(t); }
+        catch (e) { return { status: 'error', message: 'Respons server tidak terbaca.' }; }
+      });
+  }
+
+  function pesan(teks) {
+    const el = $('authAlert');
+    el.textContent = teks;
+    el.style.display = 'block';
+  }
+  function bersihkanPesan() { $('authAlert').style.display = 'none'; }
+
+  function keLangkah(id) {
+    ['authStepNim', 'authStepLogin', 'authStepRegister'].forEach(s => $(s).style.display = 'none');
+    $(id).style.display = 'block';
+    bersihkanPesan();
+  }
+
+  function sibuk(btn, aktif, teks) {
+    btn.disabled = aktif;
+    btn.innerHTML = aktif
+      ? '<span class="spinner-border spinner-border-sm me-2"></span>' + teks
+      : teks;
+  }
+
+  function cekNim() {
+    const nim = $('authNim').value.trim();
+    if (!nim) { pesan('Masukkan NIM Anda.'); return; }
+
+    const btn = $('btnCekNim');
+    sibuk(btn, true, 'Memeriksa');
+    post({ action: 'cekAkun', nim: nim })
+      .then(res => {
+        sibuk(btn, false, 'Lanjut');
+        if (res.status !== 'success') { pesan(res.message || 'NIM tidak ditemukan.'); return; }
+
+        nimAktif = res.nim;
+        namaAktif = res.nama || 'Mahasiswa';
+        $('authNamaLogin').textContent  = namaAktif;
+        $('authNimLogin').textContent   = 'NIM ' + nimAktif;
+        $('authNamaDaftar').textContent = namaAktif;
+        $('authNimDaftar').textContent  = 'NIM ' + nimAktif;
+
+        if (res.mode === 'login') { keLangkah('authStepLogin'); $('authPassword').focus(); }
+        else { keLangkah('authStepRegister'); $('authPassBaru').focus(); }
+      })
+      .catch(() => { sibuk(btn, false, 'Lanjut'); pesan('Gagal terhubung ke server. Periksa koneksi Anda.'); });
+  }
+
+  function login() {
+    const password = $('authPassword').value;
+    if (!password) { pesan('Masukkan password Anda.'); return; }
+
+    const btn = $('btnLogin');
+    sibuk(btn, true, 'Masuk');
+    post({ action: 'loginMahasiswa', nim: nimAktif, password: password })
+      .then(res => {
+        sibuk(btn, false, 'Masuk');
+        if (res.status !== 'success') { pesan(res.message || 'Password salah.'); return; }
+        mulaiSesi({ nim: res.nim, nama: res.nama, token: res.token });
+      })
+      .catch(() => { sibuk(btn, false, 'Masuk'); pesan('Gagal terhubung ke server.'); });
+  }
+
+  function daftar() {
+    const p1 = $('authPassBaru').value;
+    const p2 = $('authPassKonfirmasi').value;
+    if (p1.length < 6) { pesan('Password minimal 6 karakter.'); return; }
+    if (p1 !== p2) { pesan('Kedua password belum sama.'); return; }
+
+    const btn = $('btnDaftar');
+    sibuk(btn, true, 'Menyimpan');
+    post({ action: 'registerAkun', nim: nimAktif, password: p1 })
+      .then(res => {
+        sibuk(btn, false, 'Simpan dan masuk');
+        if (res.status !== 'success') { pesan(res.message || 'Gagal membuat akun.'); return; }
+        mulaiSesi({ nim: res.nim, nama: res.nama, token: res.token });
+      })
+      .catch(() => { sibuk(btn, false, 'Simpan dan masuk'); pesan('Gagal terhubung ke server.'); });
+  }
+
+  function kembali() {
+    ['authPassword', 'authPassBaru', 'authPassKonfirmasi'].forEach(id => $(id).value = '');
+    keLangkah('authStepNim');
+    $('authNim').focus();
+  }
+
+  function mulaiSesi(sesi) {
+    window.MhsSession = sesi;
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(sesi)); } catch (e) {}
+    $('authScreen').style.display = 'none';
+    document.getElementById('dashboard-app-container').style.display = 'block';
+    document.body.style.overflow = '';
+    DashboardApp.loadData();
+  }
+
+  function logout() {
+    Swal.fire({
+      icon: 'question',
+      title: 'Keluar dari dashboard?',
+      text: 'Anda perlu memasukkan NIM dan password lagi untuk masuk.',
+      showCancelButton: true,
+      confirmButtonText: 'Keluar',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#b11226',
+      cancelButtonColor: '#6c757d'
+    }).then(hasil => {
+      if (!hasil.isConfirmed) return;
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      window.MhsSession = null;
+      location.reload();
+    });
+  }
+
+  function sesiHabis() {
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    window.MhsSession = null;
+    Swal.fire({
+      icon: 'warning',
+      title: 'Sesi berakhir',
+      text: 'Masuk kembali untuk melanjutkan.',
+      confirmButtonText: 'Login ulang',
+      confirmButtonColor: '#b11226',
+      allowOutsideClick: false
+    }).then(() => location.reload());
+  }
+
+  function init() {
+    $('authNim').addEventListener('keypress', e => { if (e.key === 'Enter') cekNim(); });
+    $('authPassword').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+    $('authPassKonfirmasi').addEventListener('keypress', e => { if (e.key === 'Enter') daftar(); });
+
+    let tersimpan = null;
+    try { tersimpan = JSON.parse(sessionStorage.getItem(STORAGE_KEY)); } catch (e) {}
+
+    if (tersimpan && tersimpan.token && tersimpan.nim) {
+      mulaiSesi(tersimpan);
+      return;
+    }
+    $('authScreen').style.display = 'flex';
+    keLangkah('authStepNim');
+    $('authNim').focus();
+  }
+
+  window.addEventListener('load', init);
+
+  return { cekNim, login, daftar, kembali, logout, sesiHabis };
+})();
+</script>
+</body>
+</html>
